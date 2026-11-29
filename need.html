@@ -357,7 +357,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     // നിങ്ങളുടെ index.html-ൽ ഉള്ള firebaseConfig ഇവിടെ പേസ്റ്റ് ചെയ്യുക
@@ -373,6 +373,11 @@
     // അഡ്മിൻ പിൻ (നിങ്ങൾക്ക് ഇഷ്ടമുള്ള രഹസ്യ നമ്പറാക്കി മാറ്റുക)
     const ADMIN_PIN = "9999";
 
+    // Read കുറയ്ക്കാൻ 2 മിനിറ്റ് കാഷെ (ms)
+    const CACHE_KEY = "kolayad_needs_cache_v1";
+    const CACHE_TTL = 2 * 60 * 1000;
+    const MAX_READS = 30;
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const needsRef = collection(db, "needs");
@@ -380,6 +385,9 @@
     const form = document.getElementById("needForm");
     const submitBtn = document.getElementById("submitBtn");
     const needsList = document.getElementById("needsList");
+
+    let currentNeeds = [];
+    let isSubmitting = false;
 
     function cleanPhone(raw) {
       const digits = (raw || "").replace(/\D/g, "");
@@ -393,43 +401,83 @@
       }[m]));
     }
 
-    async function loadNeeds() {
-      needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>`;
+    function saveCache(items) {
       try {
-        const q = query(needsRef, orderBy("createdAt", "desc"));
-        const snap = await getDocs(q);
+        sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+          savedAt: Date.now(),
+          items
+        }));
+      } catch (_) {}
+    }
 
-        if (snap.empty) {
-          needsList.innerHTML = `<div class="empty">ഇപ്പോൾ ആവശ്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
+    function readCache() {
+      try {
+        const raw = sessionStorage.getItem(CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.items)) return null;
+        if (Date.now() - parsed.savedAt > CACHE_TTL) return null;
+        return parsed.items;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderNeeds(items) {
+      currentNeeds = items;
+      if (!items || items.length === 0) {
+        needsList.innerHTML = `<div class="empty">ഇപ്പോൾ ആവശ്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
+        return;
+      }
+
+      let html = "";
+      for (const d of items) {
+        const id = d.id;
+        const waPhone = cleanPhone(d.phone);
+        const waMsg = encodeURIComponent(`നമസ്കാരം ${d.name || ""}, കോളയാട് കണക്ട് വഴി കണ്ട ആവശ്യത്തെക്കുറിച്ച് സംസാരിക്കാനാണ്.`);
+        const waLink = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : "";
+        const callLink = d.phone ? `tel:${d.phone.replace(/[^\d+]/g, "")}` : "";
+        const dateText = d.createdAt ? new Date(d.createdAt).toLocaleString("ml-IN") : "";
+
+        html += `
+          <div class="need-card" id="need-${escapeHtml(id)}">
+            <span class="badge">${escapeHtml(d.category || "മറ്റുള്ളവ")}</span>
+            <div class="need-title">${escapeHtml(d.name)} — ${escapeHtml(d.place)}</div>
+            <div class="need-desc">${escapeHtml(d.details)}</div>
+            <div class="need-meta">📞 ${escapeHtml(d.phone)}${dateText ? ` • 🕒 ${escapeHtml(dateText)}` : ""}</div>
+            <div class="actions">
+              ${callLink ? `<a href="${callLink}" class="btn btn-call">📞 കോൾ</a>` : ""}
+              ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa">💬 വാട്സാപ്പ്</a>` : ""}
+              <button type="button" class="btn btn-del" onclick="deleteNeed('${escapeHtml(id)}', '${escapeHtml(d.pin || "")}')">🗑️ ഡിലീറ്റ്</button>
+            </div>
+          </div>
+        `;
+      }
+
+      needsList.innerHTML = html;
+    }
+
+    async function loadNeeds(forceRefresh = false) {
+      if (!forceRefresh) {
+        const cached = readCache();
+        if (cached) {
+          renderNeeds(cached);
           return;
         }
+      }
 
-        let html = "";
+      needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>`;
+      try {
+        const q = query(needsRef, orderBy("createdAt", "desc"), limit(MAX_READS));
+        const snap = await getDocs(q);
+
+        const items = [];
         snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          const id = docSnap.id;
-          const waPhone = cleanPhone(d.phone);
-          const waMsg = encodeURIComponent(`നമസ്കാരം ${d.name || ""}, കോളയാട് കണക്ട് വഴി കണ്ട ആവശ്യത്തെക്കുറിച്ച് സംസാരിക്കാനാണ്.`);
-          const waLink = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : "";
-          const callLink = d.phone ? `tel:${d.phone.replace(/[^\d+]/g, "")}` : "";
-          const dateText = d.createdAt ? new Date(d.createdAt).toLocaleString("ml-IN") : "";
-
-          html += `
-            <div class="need-card">
-              <span class="badge">${escapeHtml(d.category || "മറ്റുള്ളവ")}</span>
-              <div class="need-title">${escapeHtml(d.name)} — ${escapeHtml(d.place)}</div>
-              <div class="need-desc">${escapeHtml(d.details)}</div>
-              <div class="need-meta">📞 ${escapeHtml(d.phone)}${dateText ? ` • 🕒 ${escapeHtml(dateText)}` : ""}</div>
-              <div class="actions">
-                ${callLink ? `<a href="${callLink}" class="btn btn-call">📞 കോൾ</a>` : ""}
-                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa">💬 വാട്സാപ്പ്</a>` : ""}
-                <button type="button" class="btn btn-del" onclick="deleteNeed('${id}', '${escapeHtml(d.pin || "")}')">🗑️ ഡിലീറ്റ്</button>
-              </div>
-            </div>
-          `;
+          items.push({ id: docSnap.id, ...docSnap.data() });
         });
 
-        needsList.innerHTML = html;
+        saveCache(items);
+        renderNeeds(items);
       } catch (err) {
         console.error(err);
         needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ എടുക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.</div>`;
@@ -451,8 +499,13 @@
 
       try {
         await deleteDoc(doc(db, "needs", id));
+
+        // അധിക Read ഒഴിവാക്കാൻ ലോക്കൽ ലിസ്റ്റും കാഷെയും അപ്ഡേറ്റ് ചെയ്യുന്നു
+        const updated = currentNeeds.filter((item) => item.id !== id);
+        saveCache(updated);
+        renderNeeds(updated);
+
         alert("ആവശ്യം വിജയകരമായി നീക്കം ചെയ്തു.");
-        await loadNeeds();
       } catch (err) {
         console.error(err);
         alert("ഡിലീറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.");
@@ -461,6 +514,7 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmitting) return;
 
       const name = document.getElementById("userName").value.trim();
       const place = document.getElementById("userPlace").value.trim();
@@ -469,38 +523,51 @@
       const details = document.getElementById("needDetails").value.trim();
       const pin = document.getElementById("deletePin").value.trim();
 
+      if (!name || !place || !phone || !details) {
+        alert("ദയവായി എല്ലാ വിവരങ്ങളും കൃത്യമായി പൂരിപ്പിക്കുക.");
+        return;
+      }
+
       if (!/^\d{4}$/.test(pin)) {
         alert("ദയവായി കൃത്യമായി 4 അക്ക പിൻ (PIN) നൽകുക.");
         return;
       }
 
+      isSubmitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = "സേവ് ചെയ്യുന്നു...";
 
+      const newItem = {
+        name,
+        place,
+        category,
+        phone,
+        details,
+        pin,
+        createdAt: Date.now()
+      };
+
       try {
-        await addDoc(needsRef, {
-          name,
-          place,
-          category,
-          phone,
-          details,
-          pin,
-          createdAt: Date.now()
-        });
+        const docRef = await addDoc(needsRef, newItem);
+
+        // പുതിയ പോസ്റ്റ് കൂടി ചേർത്ത് അധിക getDocs ഒഴിവാക്കാൻ കാഷെ അപ്ഡേറ്റ് ചെയ്യുന്നു
+        const updated = [{ id: docRef.id, ...newItem }, ...currentNeeds].slice(0, MAX_READS);
+        saveCache(updated);
+        renderNeeds(updated);
 
         form.reset();
         alert("നിങ്ങളുടെ ആവശ്യം ചേർത്തു!");
-        await loadNeeds();
       } catch (err) {
         console.error(err);
         alert("സേവ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.");
       } finally {
+        isSubmitting = false;
         submitBtn.disabled = false;
         submitBtn.textContent = "പോസ്റ്റ് ചെയ്യുക";
       }
     });
 
-    loadNeeds();
+    loadNeeds(false);
   </script>
 </body>
 </html>
