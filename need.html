@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>എനിക്ക് ആവശ്യമുണ്ട് - കോളയാട് കണക്ട്</title>
+  <style>
+    :root {
+      --bg: #120d26;
+      --card: #1d153b;
+      --card-2: #281d52;
+      --text: #f7f5ff;
+      --muted: #b9b1d9;
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-2: #059669;
+      --wa: #16a34a;
+      --danger: #ef4444;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Malayalam", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1f1445 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #2b1b5e 0%, #1a1236 100%);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-top: 4px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-back {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #5b21b6 100%);
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 1rem;
+      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+      margin-top: 4px;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--accent-hover) 0%, #4c1d95 100%);
+    }
+
+    .btn-call {
+      background: var(--accent-2);
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .btn-wa {
+      background: var(--wa);
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .btn-del {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 9px 12px;
+      font-size: 0.84rem;
+    }
+
+    .btn-del:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .box-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .field-note {
+      color: #fcd34d;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      margin-top: 6px;
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e4dff7;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #130d2b;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #a78bfa;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .list-header {
+      margin-bottom: 12px;
+    }
+
+    .need-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid #a78bfa;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(124, 58, 237, 0.25);
+      color: #ddd6fe;
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .need-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .need-desc {
+      color: #ede9fe;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      white-space: pre-line;
+    }
+
+    .need-meta {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 16px;
+      background: var(--card);
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 520px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+      .top-bar {
+        padding: 12px 14px;
+      }
+      h1 {
+        font-size: 1.18rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>🙏 എനിക്ക് ആവശ്യമുണ്ട്</h1>
+        <div class="sub">കോളയാട് / പരിസരത്തെ ആവശ്യങ്ങൾ പങ്കുവെക്കാനും സഹായിക്കാനും</div>
+      </div>
+      <a href="index.html" class="btn btn-back">🏠 ഹോം പേജ്</a>
+    </div>
+
+    <!-- ആവശ്യം ചേർക്കാനുള്ള ഫോം -->
+    <div class="box">
+      <div class="box-title">➕ പുതിയ ആവശ്യം ചേർക്കുക</div>
+      <form id="needForm">
+        <div class="row-2">
+          <div class="field">
+            <label for="userName">നിങ്ങളുടെ പേര് *</label>
+            <input type="text" id="userName" required placeholder="ഉദാ: രമേശൻ" />
+          </div>
+          <div class="field">
+            <label for="userPlace">സ്ഥലം *</label>
+            <input type="text" id="userPlace" required placeholder="ഉദാ: കോളയാട്" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="needCategory">വിഭാഗം *</label>
+            <select id="needCategory" required>
+              <option value="തൊഴിലാളി / മേസ്ത്രി">തൊഴിലാളി / മേസ്ത്രി</option>
+              <option value="ഓട്ടോ / ടാക്സി">ഓട്ടോ / ടാക്സി</option>
+              <option value="സാധനം / വാടക">സാധനം / വാടക</option>
+              <option value="സേവനം / സഹായം">സേവനം / സഹായം</option>
+              <option value="മറ്റുള്ളവ">മറ്റുള്ളവ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="userPhone">ഫോൺ / വാട്സാപ്പ് നമ്പർ *</label>
+            <input type="tel" id="userPhone" required placeholder="9876543210" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="needDetails">എന്താണ് ആവശ്യമുള്ളത്? *</label>
+          <textarea id="needDetails" required placeholder="ഉദാ: നാളെ രാവിലെ വീടിന്റെ പണിക്കായി 2 തൊഴിലാളികളെ ആവശ്യമുണ്ട്."></textarea>
+        </div>
+
+        <div class="field">
+          <label for="deletePin">പിന്നീട് ഡിലീറ്റ് ചെയ്യാൻ 4 അക്ക പിൻ (PIN) *</label>
+          <input type="password" id="deletePin" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="ഉദാ: 1234" />
+          <div class="field-note">
+            ⚠️ നിങ്ങളുടെ ആവശ്യം കഴിഞ്ഞാൽ ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യാൻ ഈ 4 അക്ക പിൻ ഓർമ്മവെക്കുക.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">പോസ്റ്റ് ചെയ്യുക</button>
+      </form>
+    </div>
+
+    <!-- ആവശ്യങ്ങളുടെ ലിസ്റ്റ് -->
+    <div class="list-header">
+      <div class="box-title" style="margin-bottom: 8px;">📋 നിലവിലെ ആവശ്യങ്ങൾ</div>
+      <div class="notice">
+        💡 <strong>ശ്രദ്ധിക്കുക:</strong> നിങ്ങളുടെ ആവശ്യം കഴിഞ്ഞാൽ ദയവായി ഈ പോസ്റ്റ് <strong>"🗑️ ഡിലീറ്റ്"</strong> ബട്ടൺ വഴി നീക്കം ചെയ്യുക (4 അക്ക പിൻ ഉപയോഗിച്ച്).
+      </div>
+    </div>
+
+    <div id="needsList">
+      <div class="empty">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (നിങ്ങളുടെ index.html-ലെ അതേ പ്രോജക്ട് config ഇവിടെ ചേർക്കുക) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // നിങ്ങളുടെ index.html-ൽ ഉള്ള firebaseConfig ഇവിടെ പേസ്റ്റ് ചെയ്യുക
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_AUTH_DOMAIN",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_STORAGE_BUCKET",
+      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // അഡ്മിൻ പിൻ (നിങ്ങൾക്ക് ഇഷ്ടമുള്ള രഹസ്യ നമ്പറാക്കി മാറ്റുക)
+    const ADMIN_PIN = "9999";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const needsRef = collection(db, "needs");
+
+    const form = document.getElementById("needForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const needsList = document.getElementById("needsList");
+
+    function cleanPhone(raw) {
+      const digits = (raw || "").replace(/\D/g, "");
+      if (digits.length === 10) return "91" + digits;
+      return digits;
+    }
+
+    function escapeHtml(str) {
+      return (str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    async function loadNeeds() {
+      needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>`;
+      try {
+        const q = query(needsRef, orderBy("createdAt", "desc"));
+        const snap = await getDocs(q);
+
+        if (snap.empty) {
+          needsList.innerHTML = `<div class="empty">ഇപ്പോൾ ആവശ്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
+          return;
+        }
+
+        let html = "";
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          const id = docSnap.id;
+          const waPhone = cleanPhone(d.phone);
+          const waMsg = encodeURIComponent(`നമസ്കാരം ${d.name || ""}, കോളയാട് കണക്ട് വഴി കണ്ട ആവശ്യത്തെക്കുറിച്ച് സംസാരിക്കാനാണ്.`);
+          const waLink = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : "";
+          const callLink = d.phone ? `tel:${d.phone.replace(/[^\d+]/g, "")}` : "";
+          const dateText = d.createdAt ? new Date(d.createdAt).toLocaleString("ml-IN") : "";
+
+          html += `
+            <div class="need-card">
+              <span class="badge">${escapeHtml(d.category || "മറ്റുള്ളവ")}</span>
+              <div class="need-title">${escapeHtml(d.name)} — ${escapeHtml(d.place)}</div>
+              <div class="need-desc">${escapeHtml(d.details)}</div>
+              <div class="need-meta">📞 ${escapeHtml(d.phone)}${dateText ? ` • 🕒 ${escapeHtml(dateText)}` : ""}</div>
+              <div class="actions">
+                ${callLink ? `<a href="${callLink}" class="btn btn-call">📞 കോൾ</a>` : ""}
+                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa">💬 വാട്സാപ്പ്</a>` : ""}
+                <button type="button" class="btn btn-del" onclick="deleteNeed('${id}', '${escapeHtml(d.pin || "")}')">🗑️ ഡിലീറ്റ്</button>
+              </div>
+            </div>
+          `;
+        });
+
+        needsList.innerHTML = html;
+      } catch (err) {
+        console.error(err);
+        needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ എടുക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.</div>`;
+      }
+    }
+
+    window.deleteNeed = async function (id, savedPin) {
+      const enteredPin = prompt("ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യാൻ പോസ്റ്റിന്റെ 4 അക്ക പിൻ അല്ലെങ്കിൽ അഡ്മിൻ പിൻ നൽകുക:");
+      if (enteredPin === null) return;
+
+      const cleanInput = enteredPin.trim();
+      const isOwner = savedPin && cleanInput === String(savedPin).trim();
+      const isAdmin = cleanInput === ADMIN_PIN;
+
+      if (!isOwner && !isAdmin) {
+        alert("തെറ്റായ പിൻ നമ്പർ! ശരിയായ പിൻ നൽകുക.");
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(db, "needs", id));
+        alert("ആവശ്യം വിജയകരമായി നീക്കം ചെയ്തു.");
+        await loadNeeds();
+      } catch (err) {
+        console.error(err);
+        alert("ഡിലീറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.");
+      }
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById("userName").value.trim();
+      const place = document.getElementById("userPlace").value.trim();
+      const category = document.getElementById("needCategory").value;
+      const phone = document.getElementById("userPhone").value.trim();
+      const details = document.getElementById("needDetails").value.trim();
+      const pin = document.getElementById("deletePin").value.trim();
+
+      if (!/^\d{4}$/.test(pin)) {
+        alert("ദയവായി കൃത്യമായി 4 അക്ക പിൻ (PIN) നൽകുക.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "സേവ് ചെയ്യുന്നു...";
+
+      try {
+        await addDoc(needsRef, {
+          name,
+          place,
+          category,
+          phone,
+          details,
+          pin,
+          createdAt: Date.now()
+        });
+
+        form.reset();
+        alert("നിങ്ങളുടെ ആവശ്യം ചേർത്തു!");
+        await loadNeeds();
+      } catch (err) {
+        console.error(err);
+        alert("സേവ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "പോസ്റ്റ് ചെയ്യുക";
+      }
+    });
+
+    loadNeeds();
+  </script>
+</body>
+</html>
