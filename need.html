@@ -92,6 +92,18 @@
       white-space: nowrap;
     }
 
+    .btn-refresh {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .btn-refresh:hover {
+      background: #332569;
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--accent) 0%, #5b21b6 100%);
       width: 100%;
@@ -145,6 +157,14 @@
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .list-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .notice {
@@ -368,7 +388,10 @@
 
     <!-- ആവശ്യങ്ങളുടെ ലിസ്റ്റ് -->
     <div class="list-header">
-      <div class="box-title" style="margin-bottom: 8px;">📋 നിലവിലെ ആവശ്യങ്ങൾ</div>
+      <div class="list-title-row">
+        <div class="box-title" style="margin-bottom: 0;">📋 നിലവിലെ ആവശ്യങ്ങൾ</div>
+        <button type="button" class="btn btn-refresh" id="refreshBtn">🔄 പുതുക്കുക</button>
+      </div>
       <div class="notice">
         💡 <strong>ശ്രദ്ധിക്കുക:</strong> നിങ്ങളുടെ ആവശ്യം കഴിഞ്ഞാൽ ദയവായി ഈ പോസ്റ്റ് <strong>"🗑️ ഡിലീറ്റ്"</strong> ബട്ടൺ വഴി നീക്കം ചെയ്യുക (4 അക്ക പിൻ ഉപയോഗിച്ച്).
       </div>
@@ -406,9 +429,9 @@
 
     const ADMIN_PIN = "9999";
 
-    // Read കുറയ്ക്കാൻ 2 മിനിറ്റ് കാഷെ (ms)
+    // Read കുറയ്ക്കാൻ 5 മിനിറ്റ് localStorage കാഷെ (ms)
     const CACHE_KEY = "kolayad_needs_cache_v1";
-    const CACHE_TTL = 2 * 60 * 1000;
+    const CACHE_TTL = 5 * 60 * 1000;
     const MAX_READS = 30;
     const MY_POSTS_KEY = "kolayad_my_need_ids_v1";
 
@@ -418,6 +441,7 @@
 
     const form = document.getElementById("needForm");
     const submitBtn = document.getElementById("submitBtn");
+    const refreshBtn = document.getElementById("refreshBtn");
     const needsList = document.getElementById("needsList");
     const filterBar = document.getElementById("filterBar");
 
@@ -457,20 +481,20 @@
 
     function saveCache(items) {
       try {
-        sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+        localStorage.setItem(CACHE_KEY, JSON.stringify({
           savedAt: Date.now(),
           items
         }));
       } catch (_) {}
     }
 
-    function readCache() {
+    function readCache(ignoreExpiry = false) {
       try {
-        const raw = sessionStorage.getItem(CACHE_KEY);
+        const raw = localStorage.getItem(CACHE_KEY);
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.items)) return null;
-        if (Date.now() - parsed.savedAt > CACHE_TTL) return null;
+        if (!ignoreExpiry && Date.now() - parsed.savedAt > CACHE_TTL) return null;
         return parsed.items;
       } catch (_) {
         return null;
@@ -524,9 +548,13 @@
       renderNeeds(currentNeeds);
     });
 
+    refreshBtn.addEventListener("click", () => {
+      loadNeeds(true);
+    });
+
     async function loadNeeds(forceRefresh = false) {
       if (!forceRefresh) {
-        const cached = readCache();
+        const cached = readCache(false);
         if (cached) {
           renderNeeds(cached);
           return;
@@ -547,6 +575,11 @@
         renderNeeds(items);
       } catch (err) {
         console.error(err);
+        const fallbackCache = readCache(true);
+        if (fallbackCache && fallbackCache.length > 0) {
+          renderNeeds(fallbackCache);
+          return;
+        }
         needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ എടുക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.</div>`;
       }
     }
