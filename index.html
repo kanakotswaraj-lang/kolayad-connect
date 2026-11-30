@@ -612,25 +612,40 @@
             🔔 നോട്ടിഫിക്കേഷൻ ഓൺ ചെയ്യുക
           </button>
         </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; width: 100%;">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; width: 100%;">
           
-    <!-- വിലനിലവാരം കാർഡ് (അപ്ഡേറ്റ് തീയതിയോടൊപ്പം) -->
+  <!-- വിലനിലവാരം കാർഡ് (അടിയിൽ ഡേറ്റോടൊപ്പം) -->
   <a href="market-rates.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #065f46 0%, #059669 100%); border: 1.5px solid #34d399; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35); overflow: hidden; min-height: 118px;">
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 8px;">
-      <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
-        <span style="font-size: 18px; line-height: 1;">📊</span>
-        <span style="color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">വിലനിലവാരം</span>
+    <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 7px;">
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 17px; line-height: 1;">📊</span>
+        <span style="color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap;">വിലനിലവാരം</span>
       </div>
-      <span id="marketUpdatedDate" style="color: #d1fae5; font-size: 10.5px; font-weight: 700; white-space: nowrap;"></span>
+      <div id="marketUpdatedDate" style="color: #d1fae5; font-size: 10.5px; font-weight: 700; margin-top: 4px; padding-left: 23px;"></div>
     </div>
-    <div style="padding-top: 8px; display: flex; align-items: center; min-height: 44px;">
-      <marquee behavior="scroll" direction="left" scrollamount="2.5" class="ticker-marquee" style="font-size: 15.5px; line-height: 1.35; font-weight: 800; color: #ffffff;">
+    <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
+      <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 13px; line-height: 1.35; font-weight: 700; color: #ffffff;">
         <span id="homeTickerText">സ്വർണ്ണം: ₹ 58,000 • വെള്ളി: ₹ 85 • റബർ: ₹ 185 • കുരുമുളക്: ₹ 650 • തേങ്ങ: ₹ 40</span>
       </marquee>
     </div>
   </a>
 
+  <!-- എനിക്ക് ആവശ്യമുണ്ട് കാർഡ് (need.html ലിങ്ക് - രണ്ടു വരി) -->
+  <a href="need.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); border: 1.5px solid #c4b5fd; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38); overflow: hidden; min-height: 118px;">
+    <div style="display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 8px;">
+      <span style="font-size: 18px; line-height: 1.2;">🙏</span>
+      <span style="color: #ffffff; font-size: 12.5px; line-height: 1.25; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">എനിക്ക്<br>ആവശ്യമുണ്ട്</span>
+    </div>
+    <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
+      <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 12.5px; line-height: 1.35; font-weight: 700; color: #ffffff;">
+        <span>ആവശ്യം ചേർക്കാം &amp; കാണാം • തൊഴിലാളി, ഓട്ടോ, സാധനങ്ങൾ ➔</span>
+      </marquee>
+    </div>
+  </a>
+
+</div>
+
+        
     <!-- എനിക്ക് ആവശ്യമുണ്ട് കാർഡ് (need.html ലിങ്ക്) -->
   <a href="need.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); border: 1.5px solid #c4b5fd; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38); overflow: hidden; min-height: 118px;">
     <div style="display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 8px;">
