@@ -7,10 +7,47 @@
     <style>
       body { background-color: #f4f6f9; font-family: sans-serif; padding: 20px; margin: 0; }
       .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+      .offline-banner {
+        display: none;
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #f87171;
+        padding: 9px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 14px;
+      }
+
+      .top-nav-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 15px;
+        flex-wrap: wrap;
+      }
       
       /* സ്റ്റൈലിഷ് ബാക്ക് ബട്ടൺ */
-      .back-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #1e3a8a; font-weight: bold; background: #e0e7ff; padding: 10px 16px; border-radius: 10px; transition: 0.3s; margin-bottom: 15px; font-size: 15px; }
+      .back-btn { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #1e3a8a; font-weight: bold; background: #e0e7ff; padding: 10px 16px; border-radius: 10px; transition: 0.3s; font-size: 15px; }
       .back-btn:hover { background: #c7d2fe; }
+
+      .refresh-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 9px 13px;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .refresh-btn:hover { background: #dbeafe; }
 
       .shop-images-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 0; margin-bottom: 8px; scrollbar-width: none; border-radius: 14px; }
       .shop-thumb-container { min-width: 100%; scroll-snap-align: center; text-align: center; }
@@ -36,9 +73,18 @@
 <body>
 
     <div class="container">
-        <a href="index.html" class="back-btn">
-            <span>🏠</span> ഹോം പേജിലേക്ക് മടങ്ങുക
-        </a>
+        <div id="offlineBanner" class="offline-banner">
+            📶 നിങ്ങൾ ഇപ്പോൾ ഓഫ്‌ലൈൻ ആണ് — സേവ് ചെയ്ത വിവരങ്ങളാണ് കാണുന്നത്.
+        </div>
+
+        <div class="top-nav-row">
+            <a href="index.html" class="back-btn">
+                <span>🏠</span> ഹോം പേജിലേക്ക് മടങ്ങുക
+            </a>
+            <button id="refreshShopBtn" type="button" onclick="loadShopDetails(true)" class="refresh-btn">
+                🔄 പുതുക്കുക
+            </button>
+        </div>
         
         <div id="shop-details" style="margin-top: 10px;">
             <p style="text-align: center; color: #666;">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</p>
@@ -128,6 +174,47 @@
         let currentShopData = null;
         const isAdmin = localStorage.getItem('kolayad_admin') === 'true';
 
+        const SHOP_CACHE_TTL_MS = 5 * 60 * 1000;
+        function getShopCacheKey(id) {
+            return `kolayad_shop_detail_cache_v1_${id}`;
+        }
+
+        function updateOfflineBanner() {
+            const banner = document.getElementById('offlineBanner');
+            if (!banner) return;
+            banner.style.display = navigator.onLine ? 'none' : 'block';
+        }
+
+        function readShopCache(id, ignoreExpiry = false) {
+            if (!id) return null;
+            try {
+                const raw = localStorage.getItem(getShopCacheKey(id));
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed.ts !== 'number' || !parsed.data) return null;
+                if (!ignoreExpiry && (Date.now() - parsed.ts > SHOP_CACHE_TTL_MS)) {
+                    return null;
+                }
+                return parsed.data;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeShopCache(id, data) {
+            if (!id || !data) return;
+            try {
+                localStorage.setItem(getShopCacheKey(id), JSON.stringify({ ts: Date.now(), data }));
+            } catch (e) {}
+        }
+
+        function clearShopCache(id) {
+            if (!id) return;
+            try {
+                localStorage.removeItem(getShopCacheKey(id));
+            } catch (e) {}
+        }
+
         function showKolayadWelcomePopup(shopOrMerchantName) {
             const name = (shopOrMerchantName && shopOrMerchantName.trim())
                 ? shopOrMerchantName.trim()
@@ -154,7 +241,6 @@
             }, 220);
         }
 
-        // രജിസ്ട്രേഷൻ ഫോമിൽ നിന്ന് പുതിയ കട ചേർക്കുമ്പോൾ ഉപയോഗിക്കാവുന്ന ഹെൽപ്പർ ഫംഗ്ഷൻ
         async function registerNewMerchantShop(shopPayload) {
             const docRef = await db.collection("shops").add({
                 ...shopPayload,
@@ -180,33 +266,74 @@
             document.getElementById('imageZoomModal').style.display = 'none';
         }
 
-        if (shopId) {
+        function applyShopDataToView(data) {
+            currentShopData = data;
+            renderShopDetails(currentShopData);
+
+            if (isWelcomeParam) {
+                showKolayadWelcomePopup(currentShopData.name);
+            }
+
+            if (isAdmin) {
+                document.getElementById('adminEditSection').style.display = 'block';
+                document.getElementById('editHours').value = currentShopData.businessHours || '';
+                document.getElementById('editCatalog').value = currentShopData.catalogLink || '';
+                document.getElementById('editSocial').value = currentShopData.socialLink || '';
+                document.getElementById('editInstagram').value = currentShopData.instagramLink || '';
+                document.getElementById('editOffer').value = currentShopData.specialOffer || '';
+            }
+        }
+
+        function loadShopDetails(forceRefresh = false) {
+            updateOfflineBanner();
+
+            if (!shopId) {
+                shopDetailsDiv.innerHTML = `<p style="color: red; text-align: center;">സ്ഥാപനത്തിന്റെ ലിങ്ക് കൃത്യമല്ല.</p>`;
+                return;
+            }
+
+            if (forceRefresh) {
+                clearShopCache(shopId);
+            } else {
+                const freshCached = readShopCache(shopId, false);
+                if (freshCached) {
+                    applyShopDataToView(freshCached);
+                    return;
+                }
+            }
+
+            if (!navigator.onLine) {
+                const fallbackCached = readShopCache(shopId, true);
+                if (fallbackCached) {
+                    applyShopDataToView(fallbackCached);
+                } else {
+                    shopDetailsDiv.innerHTML = `<p style="color: #b91c1c; text-align: center;">ഇന്റർനെറ്റ് ഇല്ല; മുൻപ് സേവ് ചെയ്ത വിവരങ്ങൾ ലഭ്യമല്ല.</p>`;
+                }
+                return;
+            }
+
+            const refreshBtn = document.getElementById('refreshShopBtn');
+            if (refreshBtn) refreshBtn.innerText = '⏳ ലോഡ്...';
+
             db.collection("shops").doc(shopId).get().then((doc) => {
+                if (refreshBtn) refreshBtn.innerText = '🔄 പുതുക്കുക';
                 if (doc.exists) {
-                    currentShopData = doc.data();
-                    renderShopDetails(currentShopData);
-
-                    if (isWelcomeParam) {
-                        showKolayadWelcomePopup(currentShopData.name);
-                    }
-
-                    if (isAdmin) {
-                        document.getElementById('adminEditSection').style.display = 'block';
-                        document.getElementById('editHours').value = currentShopData.businessHours || '';
-                        document.getElementById('editCatalog').value = currentShopData.catalogLink || '';
-                        document.getElementById('editSocial').value = currentShopData.socialLink || '';
-                        document.getElementById('editInstagram').value = currentShopData.instagramLink || '';
-                        document.getElementById('editOffer').value = currentShopData.specialOffer || '';
-                    }
+                    const data = doc.data();
+                    writeShopCache(shopId, data);
+                    applyShopDataToView(data);
                 } else {
                     shopDetailsDiv.innerHTML = `<p style="color: red; text-align: center;">ഈ സ്ഥാപനത്തിന്റെ വിവരങ്ങൾ ലഭ്യവല്ല.</p>`;
                 }
             }).catch((error) => {
+                if (refreshBtn) refreshBtn.innerText = '🔄 പുതുക്കുക';
                 console.error("Error getting document:", error);
-                shopDetailsDiv.innerHTML = `<p style="color: red; text-align: center;">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നതിൽ തടസ്സം നേരിട്ടു.</p>`;
+                const fallbackCached = readShopCache(shopId, true);
+                if (fallbackCached) {
+                    applyShopDataToView(fallbackCached);
+                } else {
+                    shopDetailsDiv.innerHTML = `<p style="color: red; text-align: center;">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നതിൽ തടസ്സം നേരിട്ടു.</p>`;
+                }
             });
-        } else {
-            shopDetailsDiv.innerHTML = `<p style="color: red; text-align: center;">സ്ഥാപനത്തിന്റെ ലിങ്ക് കൃത്യമല്ല.</p>`;
         }
 
         function renderShopDetails(shop) {
@@ -308,6 +435,10 @@
         }
 
         function saveShopExtraInfo() {
+            if (!navigator.onLine) {
+                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ വിവരങ്ങൾ സേവ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                return;
+            }
             const businessHours = document.getElementById('editHours').value;
             const catalogLink = document.getElementById('editCatalog').value;
             const socialLink = document.getElementById('editSocial').value;
@@ -321,6 +452,7 @@
                 instagramLink: instagramLink,
                 specialOffer: specialOffer
             }).then(() => {
+                clearShopCache(shopId);
                 alert('വിവരങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
                 location.reload();
             }).catch((error) => {
@@ -330,6 +462,10 @@
         }
 
         function deletePhoto(index) {
+            if (!navigator.onLine) {
+                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                return;
+            }
             if (!confirm('ഈ ഫോട്ടോ ഡിലീറ്റ് ചെയ്യണമെന്നുറപ്പാണോ?')) return;
 
             let existingImages = [];
@@ -344,6 +480,7 @@
             db.collection("shops").doc(shopId).update({
                 shopImages: existingImages
             }).then(() => {
+                clearShopCache(shopId);
                 alert('ഫോട്ടോ വിജയകരമായി ഡിലീറ്റ് ചെയ്തു!');
                 location.reload();
             }).catch((error) => {
@@ -353,6 +490,10 @@
         }
 
         function uploadNewPhoto() {
+            if (!navigator.onLine) {
+                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                return;
+            }
             const fileInput = document.getElementById('newShopPhoto');
             const statusText = document.getElementById('uploadStatus');
             if (fileInput.files.length === 0) {
@@ -398,6 +539,7 @@
                     db.collection("shops").doc(shopId).update({
                         shopImages: existingImages
                     }).then(() => {
+                        clearShopCache(shopId);
                         statusText.innerText = 'ഫോട്ടോ വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!';
                         setTimeout(() => { location.reload(); }, 1500);
                     }).catch((error) => {
@@ -408,6 +550,18 @@
             };
             reader.readAsDataURL(file);
         }
+
+        window.addEventListener('online', () => {
+            updateOfflineBanner();
+            loadShopDetails(false);
+        });
+
+        window.addEventListener('offline', () => {
+            updateOfflineBanner();
+            loadShopDetails(false);
+        });
+
+        loadShopDetails(false);
     </script>
 </body>
 </html>
