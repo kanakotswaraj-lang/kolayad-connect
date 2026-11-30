@@ -18,6 +18,8 @@
       --danger: #ef4444;
       --warn-bg: rgba(245, 158, 11, 0.12);
       --warn-border: rgba(245, 158, 11, 0.35);
+      --offline-bg: rgba(239, 68, 68, 0.16);
+      --offline-border: rgba(239, 68, 68, 0.45);
       --border: rgba(255, 255, 255, 0.12);
     }
 
@@ -38,6 +40,24 @@
     .container {
       max-width: 640px;
       margin: 0 auto;
+    }
+
+    .offline-banner {
+      display: none;
+      background: var(--offline-bg);
+      border: 1px solid var(--offline-border);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .offline-banner.show {
+      display: block;
     }
 
     .top-bar {
@@ -329,6 +349,10 @@
 </head>
 <body>
   <div class="container">
+    <div id="offlineBanner" class="offline-banner">
+      📶 നിങ്ങൾ ഇപ്പോൾ ഓഫ്‌ലൈൻ ആണ് — സേവ് ചെയ്ത വിവരങ്ങളാണ് കാണുന്നത്.
+    </div>
+
     <div class="top-bar">
       <div>
         <h1>🙏 എനിക്ക് ആവശ്യമുണ്ട്</h1>
@@ -444,10 +468,24 @@
     const refreshBtn = document.getElementById("refreshBtn");
     const needsList = document.getElementById("needsList");
     const filterBar = document.getElementById("filterBar");
+    const offlineBanner = document.getElementById("offlineBanner");
 
     let currentNeeds = [];
     let activeCategory = "ALL";
     let isSubmitting = false;
+
+    function updateOfflineBanner() {
+      if (!offlineBanner) return;
+      if (navigator.onLine === false) {
+        offlineBanner.classList.add("show");
+      } else {
+        offlineBanner.classList.remove("show");
+      }
+    }
+
+    window.addEventListener("offline", updateOfflineBanner);
+    window.addEventListener("online", updateOfflineBanner);
+    updateOfflineBanner();
 
     function cleanPhone(raw) {
       const digits = (raw || "").replace(/\D/g, "");
@@ -549,16 +587,29 @@
     });
 
     refreshBtn.addEventListener("click", () => {
+      updateOfflineBanner();
       loadNeeds(true);
     });
 
     async function loadNeeds(forceRefresh = false) {
+      updateOfflineBanner();
+
       if (!forceRefresh) {
         const cached = readCache(false);
         if (cached) {
           renderNeeds(cached);
           return;
         }
+      }
+
+      if (navigator.onLine === false) {
+        const offlineCache = readCache(true);
+        if (offlineCache && offlineCache.length > 0) {
+          renderNeeds(offlineCache);
+          return;
+        }
+        needsList.innerHTML = `<div class="empty">നിങ്ങൾ ഇപ്പോൾ ഓഫ്‌ലൈൻ ആണ്. ഇന്റർനെറ്റ് കണക്ട് ചെയ്ത ശേഷം വീണ്ടും ശ്രമിക്കുക.</div>`;
+        return;
       }
 
       needsList.innerHTML = `<div class="empty">വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>`;
@@ -585,6 +636,11 @@
     }
 
     window.deleteNeed = async function (id) {
+      if (navigator.onLine === false) {
+        alert("ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ലാത്തതിനാൽ ഇപ്പോൾ ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല.");
+        return;
+      }
+
       const item = currentNeeds.find((d) => d.id === id);
       if (!item) {
         alert("പോസ്റ്റ് കണ്ടെത്താൻ കഴിഞ്ഞില്ല.");
@@ -633,6 +689,11 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (isSubmitting) return;
+
+      if (navigator.onLine === false) {
+        alert("ഇന്റർനെറ്റ് കണക്ഷൻ ഇല്ലാത്തതിനാൽ ഇപ്പോൾ പോസ്റ്റ് ചെയ്യാൻ കഴിയില്ല.");
+        return;
+      }
 
       const name = document.getElementById("userName").value.trim();
       const place = document.getElementById("userPlace").value.trim();
