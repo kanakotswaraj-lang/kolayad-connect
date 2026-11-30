@@ -360,15 +360,18 @@
       getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, limit
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // നിങ്ങളുടെ index.html-ൽ ഉള്ള firebaseConfig ഇവിടെ പേസ്റ്റ് ചെയ്യുക
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_AUTH_DOMAIN",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_STORAGE_BUCKET",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyCedpjN9Urtc4V0bQhsnJof7hVPvEbHjbk",
+      authDomain: "kolayad-connect.firebaseapp.com",
+      projectId: "kolayad-connect",
+      storageBucket: "kolayad-connect.firebasestorage.app",
+      messagingSenderId: "400179608074",
+      appId: "1:400179608074:web:b6f5c269d60662efcdfdf3",
+      measurementId: "G-EYK4SLBXBB"
     };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
     // അഡ്മിൻ പിൻ (നിങ്ങൾക്ക് ഇഷ്ടമുള്ള രഹസ്യ നമ്പറാക്കി മാറ്റുക)
     const ADMIN_PIN = "9999";
