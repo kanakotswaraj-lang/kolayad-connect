@@ -208,6 +208,32 @@
       margin-bottom: 12px;
     }
 
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .filter-chip {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: #a78bfa;
+    }
+
     .need-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -346,6 +372,14 @@
       <div class="notice">
         💡 <strong>ശ്രദ്ധിക്കുക:</strong> നിങ്ങളുടെ ആവശ്യം കഴിഞ്ഞാൽ ദയവായി ഈ പോസ്റ്റ് <strong>"🗑️ ഡിലീറ്റ്"</strong> ബട്ടൺ വഴി നീക്കം ചെയ്യുക (4 അക്ക പിൻ ഉപയോഗിച്ച്).
       </div>
+      <div class="filter-bar" id="filterBar">
+        <button type="button" class="filter-chip active" data-cat="ALL">എല്ലാം</button>
+        <button type="button" class="filter-chip" data-cat="തൊഴിലാളി / മേസ്ത്രി">തൊഴിലാളി / മേസ്ത്രി</button>
+        <button type="button" class="filter-chip" data-cat="ഓട്ടോ / ടാക്സി">ഓട്ടോ / ടാക്സി</button>
+        <button type="button" class="filter-chip" data-cat="സാധനം / വാടക">സാധനം / വാടക</button>
+        <button type="button" class="filter-chip" data-cat="സേവനം / സഹായം">സേവനം / സഹായം</button>
+        <button type="button" class="filter-chip" data-cat="മറ്റുള്ളവ">മറ്റുള്ളവ</button>
+      </div>
     </div>
 
     <div id="needsList">
@@ -353,7 +387,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (നിങ്ങളുടെ index.html-ലെ അതേ പ്രോജക്ട് config ഇവിടെ ചേർക്കുക) -->
+  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -370,10 +404,6 @@
       measurementId: "G-EYK4SLBXBB"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // അഡ്മിൻ പിൻ (നിങ്ങൾക്ക് ഇഷ്ടമുള്ള രഹസ്യ നമ്പറാക്കി മാറ്റുക)
     const ADMIN_PIN = "9999";
 
     // Read കുറയ്ക്കാൻ 2 മിനിറ്റ് കാഷെ (ms)
@@ -388,8 +418,10 @@
     const form = document.getElementById("needForm");
     const submitBtn = document.getElementById("submitBtn");
     const needsList = document.getElementById("needsList");
+    const filterBar = document.getElementById("filterBar");
 
     let currentNeeds = [];
+    let activeCategory = "ALL";
     let isSubmitting = false;
 
     function cleanPhone(raw) {
@@ -428,13 +460,17 @@
 
     function renderNeeds(items) {
       currentNeeds = items;
-      if (!items || items.length === 0) {
-        needsList.innerHTML = `<div class="empty">ഇപ്പോൾ ആവശ്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
+      const filtered = activeCategory === "ALL"
+        ? items
+        : items.filter((d) => (d.category || "മറ്റുള്ളവ") === activeCategory);
+
+      if (!filtered || filtered.length === 0) {
+        needsList.innerHTML = `<div class="empty">ഈ വിഭാഗത്തിൽ ഇപ്പോൾ ആവശ്യങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
         return;
       }
 
       let html = "";
-      for (const d of items) {
+      for (const d of filtered) {
         const id = d.id;
         const waPhone = cleanPhone(d.phone);
         const waMsg = encodeURIComponent(`നമസ്കാരം ${d.name || ""}, കോളയാട് കണക്ട് വഴി കണ്ട ആവശ്യത്തെക്കുറിച്ച് സംസാരിക്കാനാണ്.`);
@@ -459,6 +495,15 @@
 
       needsList.innerHTML = html;
     }
+
+    filterBar.addEventListener("click", (e) => {
+      const chip = e.target.closest(".filter-chip");
+      if (!chip) return;
+      activeCategory = chip.dataset.cat || "ALL";
+      filterBar.querySelectorAll(".filter-chip").forEach((c) => c.classList.remove("active"));
+      chip.classList.add("active");
+      renderNeeds(currentNeeds);
+    });
 
     async function loadNeeds(forceRefresh = false) {
       if (!forceRefresh) {
@@ -503,7 +548,6 @@
       try {
         await deleteDoc(doc(db, "needs", id));
 
-        // അധിക Read ഒഴിവാക്കാൻ ലോക്കൽ ലിസ്റ്റും കാഷെയും അപ്ഡേറ്റ് ചെയ്യുന്നു
         const updated = currentNeeds.filter((item) => item.id !== id);
         saveCache(updated);
         renderNeeds(updated);
@@ -553,7 +597,6 @@
       try {
         const docRef = await addDoc(needsRef, newItem);
 
-        // പുതിയ പോസ്റ്റ് കൂടി ചേർത്ത് അധിക getDocs ഒഴിവാക്കാൻ കാഷെ അപ്ഡേറ്റ് ചെയ്യുന്നു
         const updated = [{ id: docRef.id, ...newItem }, ...currentNeeds].slice(0, MAX_READS);
         saveCache(updated);
         renderNeeds(updated);
