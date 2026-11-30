@@ -1008,11 +1008,36 @@
             });
           }
         } catch(err) {}
-        function setMarketUpdateDate(updatedDateValue) {
+        
+function setMarketUpdateDate(updatedDateValue) {
   const dateEl = document.getElementById("marketUpdatedDate");
   if (!dateEl) return;
-  const finalDate = updatedDateValue || new Date().toLocaleDateString("en-GB");
-  dateEl.textContent = `🕒 ${finalDate}`;
+
+  let formatted = "";
+  if (updatedDateValue) {
+    // Firestore Timestamp ആണെങ്കിൽ toDate() ഉപയോഗിക്കാം, അല്ലെങ്കിൽ Date / String പരിശോധിക്കാം
+    const rawDate = typeof updatedDateValue.toDate === "function"
+      ? updatedDateValue.toDate()
+      : new Date(updatedDateValue);
+
+    if (!isNaN(rawDate.getTime())) {
+      formatted = rawDate.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      });
+    } else {
+      formatted = String(updatedDateValue);
+    }
+  } else {
+    formatted = new Date().toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric"
+    });
+  }
+
+  dateEl.textContent = `🕒 ${formatted}`;
 }
 
         try {
