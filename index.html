@@ -139,6 +139,34 @@
     }
 
     @media (min-width: 481px) { .app-container { border-radius: 28px; height: 95vh; margin-top: 2.5vh; } }
+
+    .offline-banner {
+      display: none;
+      background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+      color: #fecaca;
+      border-bottom: 1px solid #f87171;
+      padding: 7px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+      z-index: 50;
+    }
+
+    .btn-refresh-small {
+      background: rgba(124, 58, 237, 0.25);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    body.light-mode .btn-refresh-small {
+      background: #f3e8ff;
+      color: #6d28d9;
+      border-color: #c4b5fd;
+    }
     
     .sticky-header { 
       flex-shrink: 0; 
@@ -235,7 +263,7 @@
 
     .scrollable-body { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 12px; padding-bottom: 120px; background: var(--bg-app); }
     
-    .section-label { font-size: 13px; font-weight: 800; color: #c084fc; margin: 12px 0 8px 2px; display: flex; justify-content: space-between; align-items: center; }
+    .section-label { font-size: 13px; font-weight: 800; color: #c084fc; margin: 12px 0 8px 2px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     body.light-mode .section-label { color: #7c3aed; }
     
     .category-grid-container { max-height: 190px; overflow-y: auto; margin-bottom: 12px; padding-right: 2px; scrollbar-width: none; }
@@ -489,6 +517,9 @@
       background: #1e1b4b !important;
       color: #ffffff !important;
       border: 1.5px solid rgba(147, 51, 234, 0.4) !important;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
     }
     body.light-mode #noticeSlider {
       background: #f8fafc !important;
@@ -556,6 +587,10 @@
   </div>
 
   <div class="app-container">
+    <div id="offlineBanner" class="offline-banner">
+      📶 നിങ്ങൾ ഇപ്പോൾ ഓഫ്‌ലൈൻ ആണ് — സേവ് ചെയ്ത വിവരങ്ങളാണ് കാണുന്നത്.
+    </div>
+
     <div class="sticky-header">
       <div class="hero-banner" id="heroBannerBg">
         <div class="hero-overlay"></div>
@@ -612,89 +647,92 @@
             🔔 നോട്ടിഫിക്കേഷൻ ഓൺ ചെയ്യുക
           </button>
         </div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; width: 100%;">
-          
-  <!-- വിലനിലവാരം കാർഡ് (അടിയിൽ ഡേറ്റോടൊപ്പം) -->
-  <a href="market-rates.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #065f46 0%, #059669 100%); border: 1.5px solid #34d399; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35); overflow: hidden; min-height: 118px;">
-    <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 7px;">
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <span style="font-size: 17px; line-height: 1;">📊</span>
-        <span style="color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap;">വിലനിലവാരം</span>
-      </div>
-      <div id="marketUpdatedDate" style="color: #d1fae5; font-size: 10.5px; font-weight: 700; margin-top: 4px; padding-left: 23px;"></div>
-    </div>
-    <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
-      <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 13px; line-height: 1.35; font-weight: 700; color: #ffffff;">
-        <span id="homeTickerText">സ്വർണ്ണം: ₹ 58,000 • വെള്ളി: ₹ 85 • റബർ: ₹ 185 • കുരുമുളക്: ₹ 650 • തേങ്ങ: ₹ 40</span>
-      </marquee>
-    </div>
-  </a>
 
-  <!-- എനിക്ക് ആവശ്യമുണ്ട് കാർഡ് (need.html ലിങ്ക് - രണ്ടു വരി) -->
-  <a href="need.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); border: 1.5px solid #c4b5fd; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38); overflow: hidden; min-height: 118px;">
-    <div style="display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 8px;">
-      <span style="font-size: 18px; line-height: 1.2;">🙏</span>
-      <span style="color: #ffffff; font-size: 12.5px; line-height: 1.25; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">എനിക്ക്<br>ആവശ്യമുണ്ട്</span>
-    </div>
-    <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
-      <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 12.5px; line-height: 1.35; font-weight: 700; color: #ffffff;">
-        <span>ആവശ്യം ചേർക്കാം &amp; കാണാം • തൊഴിലാളി, ഓട്ടോ, സാധനങ്ങൾ ➔</span>
-      </marquee>
-    </div>
-  </a>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; width: 100%;">
+          <!-- വിലനിലവാരം കാർഡ് (അടിയിൽ ഡേറ്റോടൊപ്പം) -->
+          <a href="market-rates.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #065f46 0%, #059669 100%); border: 1.5px solid #34d399; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(5, 150, 105, 0.35); overflow: hidden; min-height: 118px;">
+            <div style="border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 7px;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 17px; line-height: 1;">📊</span>
+                <span style="color: #ffffff; font-size: 13px; font-weight: 800; white-space: nowrap;">വിലനിലവാരം</span>
+              </div>
+              <div id="marketUpdatedDate" style="color: #d1fae5; font-size: 10.5px; font-weight: 700; margin-top: 4px; padding-left: 23px;"></div>
+            </div>
+            <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
+              <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 13px; line-height: 1.35; font-weight: 700; color: #ffffff;">
+                <span id="homeTickerText">സ്വർണ്ണം: ₹ 58,000 • വെള്ളി: ₹ 85 • റബർ: ₹ 185 • കുരുമുളക്: ₹ 650 • തേങ്ങ: ₹ 40</span>
+              </marquee>
+            </div>
+          </a>
 
-</div>
-
-        
-    
-      <div class="section-label">
-        <span>കാറ്റഗറികൾ (CATEGORIES)</span>
-        <span style="font-size:11px; font-weight:800; color:#ffffff; background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); padding:4px 10px; border-radius:8px; border:1px solid #fb923c; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);" id="activeCatText">എല്ലാം കാണിക്കുന്നു</span>
-      </div>
-
-      <div class="category-grid-container">
-        <div class="category-grid" id="categoryGridContainer">
-          <div class="cat-box active" onclick="setCat('all', this)"><div class="cat-box-icon">📂</div><div class="cat-box-title">എല്ലാം</div></div>
-          <div class="cat-box" onclick="setCat('hospital', this)"><div class="cat-box-icon">🏥</div><div class="cat-box-title">ആശുപത്രികൾ</div></div>
-          <div class="cat-box" onclick="setCat('bank', this)"><div class="cat-box-icon">🏦</div><div class="cat-box-title">ബാങ്കുകൾ</div></div>
-          <div class="cat-box" onclick="setCat('cooperative', this)"><div class="cat-box-icon">🏛️</div><div class="cat-box-title">സഹകരണ സംഘങ്ങൾ</div></div>
-          <div class="cat-box" onclick="setCat('worker', this)"><div class="cat-box-icon">👷‍♂️</div><div class="cat-box-title">തൊഴിലാളികൾ</div></div>
-          <div class="cat-box" onclick="setCat('catering', this)"><div class="cat-box-icon">🍳</div><div class="cat-box-title">കാറ്ററിംഗ്</div></div>
-          <div class="cat-box" onclick="setCat('supermarket', this)"><div class="cat-box-icon">🛒</div><div class="cat-box-title">സൂപ്പർമാർക്കറ്റ്</div></div>
-          <div class="cat-box" onclick="setCat('hotel', this)"><div class="cat-box-icon">🍲</div><div class="cat-box-title">ഹോട്ടൽ</div></div>
-          <div class="cat-box" onclick="setCat('bakery', this)"><div class="cat-box-icon">🎂</div><div class="cat-box-title">ബേക്കറി</div></div>
-          <div class="cat-box" onclick="setCat('textiles', this)"><div class="cat-box-icon">👗</div><div class="cat-box-title">ടെക്സ്റ്റൈൽസ്</div></div>
-          <div class="cat-box" onclick="setCat('tailor', this)"><div class="cat-box-icon">🧵</div><div class="cat-box-title">തയ്യൽക്കട</div></div>
-          <div class="cat-box" onclick="setCat('mobile', this)"><div class="cat-box-icon">📱</div><div class="cat-box-title">മൊബൈൽ ഷോപ്പ്</div></div>
-          <div class="cat-box" onclick="setCat('fish', this)"><div class="cat-box-icon">🐟</div><div class="cat-box-title">മത്സ്യ മാർക്കറ്റ്</div></div>
-          <div class="cat-box" onclick="setCat('meat', this)"><div class="cat-box-icon">🥩</div><div class="cat-box-title">ഇറച്ചിക്കടകൾ</div></div>
-          <div class="cat-box" onclick="setCat('watch', this)"><div class="cat-box-icon">⌚</div><div class="cat-box-title">വാച്ച് റിപ്പയർ</div></div>
-          <div class="cat-box" onclick="setCat('lottery', this)"><div class="cat-box-icon">🎟️</div><div class="cat-box-title">ലോട്ടറി സ്റ്റാൾ</div></div>
-          <div class="cat-box" onclick="setCat('csc', this)"><div class="cat-box-icon">💻</div><div class="cat-box-title">സിഎസ്സി സെന്റർ</div></div>
-          <div class="cat-box" onclick="setCat('mill', this)"><div class="cat-box-icon">🌾</div><div class="cat-box-title">ധാന്യപ്പൊടി മില്ല്</div></div>
-          <div class="cat-box" onclick="setCat('workshop', this)"><div class="cat-box-icon">🔧</div><div class="cat-box-title">വർക്ക്‌ഷോപ്പ്</div></div>
-          <div class="cat-box" onclick="setCat('ayurveda', this)"><div class="cat-box-icon">🌿</div><div class="cat-box-title">ആയുർവേദ ഷോപ്പ്</div></div>
-          <div class="cat-box" onclick="setCat('stationery', this)"><div class="cat-box-icon">📚</div><div class="cat-box-title">സ്റ്റേഷനറി കട</div></div>
-          <div class="cat-box" onclick="setCat('fruits', this)"><div class="cat-box-icon">🍎</div><div class="cat-box-title">ഫ്രൂട്ട്സ് കട</div></div>
-          <div class="cat-box" onclick="setCat('auto', this)"><div class="cat-box-icon">🛺</div><div class="cat-box-title">ഓട്ടോ / ടാക്സി</div></div>
-          <div class="cat-box" onclick="setCat('emergency', this)"><div class="cat-box-icon">🚨</div><div class="cat-box-title">പ്രധാന നമ്പറുകൾ</div></div>
-          <div class="cat-box" onclick="setCat('nursery', this)"><div class="cat-box-icon">🌱</div><div class="cat-box-title">നഴ്സറി</div></div>
-          <div class="cat-box" onclick="setCat('society', this)"><div class="cat-box-icon">🤝</div><div class="cat-box-title">സൊസൈറ്റി / സംഘങ്ങൾ</div></div>
-          <div class="cat-box" onclick="setCat('driving', this)"><div class="cat-box-icon">🚗</div><div class="cat-box-title">ഡ്രൈവിംഗ് സ്കൂൾ</div></div>
+          <!-- എനിക്ക് ആവശ്യമുണ്ട് കാർഡ് (need.html ലിങ്ക് - രണ്ടു വരി) -->
+          <a href="need.html" style="text-decoration: none; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); border: 1.5px solid #c4b5fd; border-radius: 16px; padding: 12px 11px; box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38); overflow: hidden; min-height: 118px;">
+            <div style="display: flex; align-items: flex-start; gap: 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.22); padding-bottom: 8px;">
+              <span style="font-size: 18px; line-height: 1.2;">🙏</span>
+              <span style="color: #ffffff; font-size: 12.5px; line-height: 1.25; font-weight: 800; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">എനിക്ക്<br>ആവശ്യമുണ്ട്</span>
+            </div>
+            <div style="padding-top: 8px; display: flex; align-items: center; min-height: 40px;">
+              <marquee behavior="scroll" direction="left" scrollamount="2.2" class="ticker-marquee" style="font-size: 12.5px; line-height: 1.35; font-weight: 700; color: #ffffff;">
+                <span>ആവശ്യം ചേർക്കാം &amp; കാണാം • തൊഴിലാളി, ഓട്ടോ, സാധനങ്ങൾ ➔</span>
+              </marquee>
+            </div>
+          </a>
         </div>
-      </div>
 
-      <div class="section-label">
-        <span>സ്ഥാപനങ്ങൾ & സേവനങ്ങൾ</span>
-        <span id="totalShopsBadge" style="font-size:11px; font-weight:800; color:#ffffff; background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); padding:4px 10px; border-radius:8px; border:1px solid #fb923c; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);">ആകെ: 0</span>
-      </div>
-      <div id="listings"></div>
+        <div id="noticeSlider"></div>
 
-      <footer>
-        <div style="text-align: center; padding: 12px; background: var(--bg-card); color: var(--text-main); border-radius: 14px; font-size: 13px; margin-bottom: 20px; border: 1px solid var(--border-color); font-weight: 600;">
-          © 2026 Kolayad Connect. All Rights Reserved.
+        <div class="section-label">
+          <span>കാറ്റഗറികൾ (CATEGORIES)</span>
+          <span style="font-size:11px; font-weight:800; color:#ffffff; background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); padding:4px 10px; border-radius:8px; border:1px solid #fb923c; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);" id="activeCatText">എല്ലാം കാണിക്കുന്നു</span>
         </div>
-      </footer>
+
+        <div class="category-grid-container">
+          <div class="category-grid" id="categoryGridContainer">
+            <div class="cat-box active" onclick="setCat('all', this)"><div class="cat-box-icon">📂</div><div class="cat-box-title">എല്ലാം</div></div>
+            <div class="cat-box" onclick="setCat('hospital', this)"><div class="cat-box-icon">🏥</div><div class="cat-box-title">ആശുപത്രികൾ</div></div>
+            <div class="cat-box" onclick="setCat('bank', this)"><div class="cat-box-icon">🏦</div><div class="cat-box-title">ബാങ്കുകൾ</div></div>
+            <div class="cat-box" onclick="setCat('cooperative', this)"><div class="cat-box-icon">🏛️</div><div class="cat-box-title">സഹകരണ സംഘങ്ങൾ</div></div>
+            <div class="cat-box" onclick="setCat('worker', this)"><div class="cat-box-icon">👷‍♂️</div><div class="cat-box-title">തൊഴിലാളികൾ</div></div>
+            <div class="cat-box" onclick="setCat('catering', this)"><div class="cat-box-icon">🍳</div><div class="cat-box-title">കാറ്ററിംഗ്</div></div>
+            <div class="cat-box" onclick="setCat('supermarket', this)"><div class="cat-box-icon">🛒</div><div class="cat-box-title">സൂപ്പർമാർക്കറ്റ്</div></div>
+            <div class="cat-box" onclick="setCat('hotel', this)"><div class="cat-box-icon">🍲</div><div class="cat-box-title">ഹോട്ടൽ</div></div>
+            <div class="cat-box" onclick="setCat('bakery', this)"><div class="cat-box-icon">🎂</div><div class="cat-box-title">ബേക്കറി</div></div>
+            <div class="cat-box" onclick="setCat('textiles', this)"><div class="cat-box-icon">👗</div><div class="cat-box-title">ടെക്സ്റ്റൈൽസ്</div></div>
+            <div class="cat-box" onclick="setCat('tailor', this)"><div class="cat-box-icon">🧵</div><div class="cat-box-title">തയ്യൽക്കട</div></div>
+            <div class="cat-box" onclick="setCat('mobile', this)"><div class="cat-box-icon">📱</div><div class="cat-box-title">മൊബൈൽ ഷോപ്പ്</div></div>
+            <div class="cat-box" onclick="setCat('fish', this)"><div class="cat-box-icon">🐟</div><div class="cat-box-title">മത്സ്യ മാർക്കറ്റ്</div></div>
+            <div class="cat-box" onclick="setCat('meat', this)"><div class="cat-box-icon">🥩</div><div class="cat-box-title">ഇറച്ചിക്കടകൾ</div></div>
+            <div class="cat-box" onclick="setCat('watch', this)"><div class="cat-box-icon">⌚</div><div class="cat-box-title">വാച്ച് റിപ്പയർ</div></div>
+            <div class="cat-box" onclick="setCat('lottery', this)"><div class="cat-box-icon">🎟️</div><div class="cat-box-title">ലോട്ടറി സ്റ്റാൾ</div></div>
+            <div class="cat-box" onclick="setCat('csc', this)"><div class="cat-box-icon">💻</div><div class="cat-box-title">സിഎസ്സി സെന്റർ</div></div>
+            <div class="cat-box" onclick="setCat('mill', this)"><div class="cat-box-icon">🌾</div><div class="cat-box-title">ധാന്യപ്പൊടി മില്ല്</div></div>
+            <div class="cat-box" onclick="setCat('workshop', this)"><div class="cat-box-icon">🔧</div><div class="cat-box-title">വർക്ക്‌ഷോപ്പ്</div></div>
+            <div class="cat-box" onclick="setCat('ayurveda', this)"><div class="cat-box-icon">🌿</div><div class="cat-box-title">ആയുർവേദ ഷോപ്പ്</div></div>
+            <div class="cat-box" onclick="setCat('stationery', this)"><div class="cat-box-icon">📚</div><div class="cat-box-title">സ്റ്റേഷനറി കട</div></div>
+            <div class="cat-box" onclick="setCat('fruits', this)"><div class="cat-box-icon">🍎</div><div class="cat-box-title">ഫ്രൂട്ട്സ് കട</div></div>
+            <div class="cat-box" onclick="setCat('auto', this)"><div class="cat-box-icon">🛺</div><div class="cat-box-title">ഓട്ടോ / ടാക്സി</div></div>
+            <div class="cat-box" onclick="setCat('emergency', this)"><div class="cat-box-icon">🚨</div><div class="cat-box-title">പ്രധാന നമ്പറുകൾ</div></div>
+            <div class="cat-box" onclick="setCat('nursery', this)"><div class="cat-box-icon">🌱</div><div class="cat-box-title">നഴ്സറി</div></div>
+            <div class="cat-box" onclick="setCat('society', this)"><div class="cat-box-icon">🤝</div><div class="cat-box-title">സൊസൈറ്റി / സംഘങ്ങൾ</div></div>
+            <div class="cat-box" onclick="setCat('driving', this)"><div class="cat-box-icon">🚗</div><div class="cat-box-title">ഡ്രൈവിംഗ് സ്കൂൾ</div></div>
+          </div>
+        </div>
+
+        <div class="section-label">
+          <span>സ്ഥാപനങ്ങൾ &amp; സേവനങ്ങൾ</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="refreshHomeBtn" type="button" onclick="loadAppSettings(true)" class="btn-refresh-small">🔄 പുതുക്കുക</button>
+            <span id="totalShopsBadge" style="font-size:11px; font-weight:800; color:#ffffff; background:linear-gradient(135deg, #ea580c 0%, #c2410c 100%); padding:4px 10px; border-radius:8px; border:1px solid #fb923c; box-shadow: 0 2px 8px rgba(234, 88, 12, 0.4);">ആകെ: 0</span>
+          </div>
+        </div>
+        <div id="listings"></div>
+
+        <footer>
+          <div style="text-align: center; padding: 12px; background: var(--bg-card); color: var(--text-main); border-radius: 14px; font-size: 13px; margin-bottom: 20px; border: 1px solid var(--border-color); font-weight: 600;">
+            © 2026 Kolayad Connect. All Rights Reserved.
+          </div>
+        </footer>
+      </div>
     </div>
 
     <nav class="bottom-nav">
@@ -727,7 +765,7 @@
         <strong style="color: #c084fc; font-size: 12px;">Quick Links</strong>
         <a href="#" onclick="toggleSidebar(); toggleModal('aboutModal');" style="color: var(--text-sub); text-decoration: none;">➔ About Us</a>
         <a href="#" onclick="toggleSidebar(); toggleModal('contactModal');" style="color: var(--text-sub); text-decoration: none;">➔ Contact Us</a>
-        <a href="#" onclick="toggleSidebar(); toggleModal('termsModal');" style="color: var(--text-sub); text-decoration: none;">➔ Terms & Conditions</a>
+        <a href="#" onclick="toggleSidebar(); toggleModal('termsModal');" style="color: var(--text-sub); text-decoration: none;">➔ Terms &amp; Conditions</a>
       </div>
     </div>
   </div>
@@ -908,6 +946,56 @@
     let notices = [];
     let shops = [];
 
+    const HOME_CACHE_TTL_MS = 5 * 60 * 1000;
+    const HOME_CACHE_KEYS = {
+      shops: 'kolayad_home_shops_cache_v1',
+      notices: 'kolayad_home_notices_cache_v1',
+      categories: 'kolayad_home_categories_cache_v1',
+      rates: 'kolayad_home_rates_cache_v1'
+    };
+    const HOME_SESSION_KEYS = {
+      logo: 'kolayad_home_logo_session_v1',
+      banner: 'kolayad_home_banner_session_v1'
+    };
+
+    function updateOfflineBanner() {
+      const banner = document.getElementById('offlineBanner');
+      if (!banner) return;
+      if (!navigator.onLine) {
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function readLocalCache(key, ignoreExpiry = false) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed.ts !== 'number') return null;
+        if (!ignoreExpiry && (Date.now() - parsed.ts > HOME_CACHE_TTL_MS)) {
+          return null;
+        }
+        return parsed.data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeLocalCache(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
+      } catch (e) {
+        // Storage quota exceed ആയാൽ സുരക്ഷിതമായി ഒഴിവാക്കുന്നു
+      }
+    }
+
+    function clearHomeCache() {
+      Object.values(HOME_CACHE_KEYS).forEach(k => localStorage.removeItem(k));
+      Object.values(HOME_SESSION_KEYS).forEach(k => sessionStorage.removeItem(k));
+    }
+
     function toggleSidebar() {
       const menu = document.getElementById('sideMenu');
       if (menu.style.display === 'flex') {
@@ -949,31 +1037,178 @@
       }
     }
 
-    async function loadAppSettings() {
-      try {
-        if (!window.db) {
-          setTimeout(loadAppSettings, 200);
-          return;
-        }
-        
-        let isAdmin = localStorage.getItem('kolayad_admin') === 'true';
-        const badge = document.getElementById('adminNavBadge');
-        if(badge) {
-          if(isAdmin) {
-            badge.innerText = "അഡ്മിൻ (Online)";
-            badge.style.background = "#22c55e";
-            badge.style.color = "#0f172a";
-          } else {
-            badge.innerText = "അഡ്മിൻ";
-            badge.style.background = "";
-            badge.style.color = "";
+    function applyCategoriesToUI(catList) {
+      const gridContainer = document.getElementById('categoryGridContainer');
+      if (!Array.isArray(catList) || !gridContainer) return;
+      catList.forEach(cData => {
+        const catName = cData.name || cData.id;
+        if (catName) {
+          ensureEditCategoryOption(cData.id || catName, catName);
+          const exists = Array.from(gridContainer.querySelectorAll('.cat-box-title')).some(el => el.innerText === catName);
+          if (!exists) {
+            const newBox = document.createElement('div');
+            newBox.className = 'cat-box';
+            newBox.setAttribute('onclick', `setCat('${catName}', this)`);
+            newBox.innerHTML = `
+              <div class="cat-box-icon">${cData.emoji || '🏷️'}</div>
+              <div class="cat-box-title">${catName}</div>
+            `;
+            gridContainer.appendChild(newBox);
           }
         }
+      });
+    }
+
+    function setMarketUpdateDate(updatedDateValue) {
+      const dateEl = document.getElementById("marketUpdatedDate");
+      if (!dateEl) return;
+
+      let formatted = "";
+      if (updatedDateValue) {
+        const rawDate = typeof updatedDateValue.toDate === "function"
+          ? updatedDateValue.toDate()
+          : new Date(updatedDateValue);
+
+        if (!isNaN(rawDate.getTime())) {
+          formatted = rawDate.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric"
+          });
+        } else {
+          formatted = String(updatedDateValue);
+        }
+      } else {
+        formatted = new Date().toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric"
+        });
+      }
+
+      dateEl.textContent = `🕒 ${formatted}`;
+    }
+
+    function applyMarketRatesToUI(data) {
+      if (!data) return;
+      let gold = data.gold || '58,000';
+      let silver = data.silver || '85';
+      let rubber = data.rubber || '185';
+      let pepper = data.pepper || '650';
+      let arecanut = data.arecanut || '260';
+      let coconut = data.coconut || '40';
+
+      gold = String(gold).replace(/₹/g, '').trim();
+      silver = String(silver).replace(/₹/g, '').trim();
+      rubber = String(rubber).replace(/₹/g, '').trim();
+      pepper = String(pepper).replace(/₹/g, '').trim();
+      arecanut = String(arecanut).replace(/₹/g, '').trim();
+      coconut = String(coconut).replace(/₹/g, '').trim();
+
+      const tickerElement = document.getElementById('homeTickerText');
+      if (tickerElement) {
+        tickerElement.innerText = `സ്വർണ്ണം: ₹ ${gold}  •  വെള്ളി: ₹ ${silver}  •  റബർ: ₹ ${rubber}  •  കുരുമുളക്: ₹ ${pepper}  •  അടയ്ക്ക: ₹ ${arecanut}  •  തേങ്ങ: ₹ ${coconut}`;
+        setMarketUpdateDate(data.updatedDate || data.date || data.updatedAt);
+      }
+    }
+
+    function hydrateFromCache(ignoreExpiry = false) {
+      let hydrated = false;
+
+      const cachedLogo = sessionStorage.getItem(HOME_SESSION_KEYS.logo);
+      if (cachedLogo) {
+        const avatarEl = document.getElementById('profileAvatarImg');
+        if (avatarEl) avatarEl.style.backgroundImage = `url('${cachedLogo}')`;
+      }
+
+      const cachedBanner = sessionStorage.getItem(HOME_SESSION_KEYS.banner);
+      if (cachedBanner) {
+        const bannerEl = document.getElementById('heroBannerBg');
+        if (bannerEl) bannerEl.style.backgroundImage = `url('${cachedBanner}')`;
+      }
+
+      const cachedCats = readLocalCache(HOME_CACHE_KEYS.categories, ignoreExpiry);
+      if (cachedCats) {
+        applyCategoriesToUI(cachedCats);
+      }
+
+      const cachedRates = readLocalCache(HOME_CACHE_KEYS.rates, ignoreExpiry);
+      if (cachedRates) {
+        applyMarketRatesToUI(cachedRates);
+      }
+
+      const cachedNotices = readLocalCache(HOME_CACHE_KEYS.notices, ignoreExpiry);
+      if (Array.isArray(cachedNotices) && cachedNotices.length > 0) {
+        notices = cachedNotices;
+        renderNoticesBox();
+        hydrated = true;
+      }
+
+      const cachedShops = readLocalCache(HOME_CACHE_KEYS.shops, ignoreExpiry);
+      if (Array.isArray(cachedShops) && cachedShops.length > 0) {
+        shops = cachedShops;
+        render();
+        hydrated = true;
+      }
+
+      return hydrated;
+    }
+
+    async function loadAppSettings(forceRefresh = false) {
+      updateOfflineBanner();
+
+      let isAdmin = localStorage.getItem('kolayad_admin') === 'true';
+      const badge = document.getElementById('adminNavBadge');
+      if (badge) {
+        if (isAdmin) {
+          badge.innerText = "അഡ്മിൻ (Online)";
+          badge.style.background = "#22c55e";
+          badge.style.color = "#0f172a";
+        } else {
+          badge.innerText = "അഡ്മിൻ";
+          badge.style.background = "";
+          badge.style.color = "";
+        }
+      }
+
+      if (forceRefresh) {
+        clearHomeCache();
+      } else {
+        const hasFreshShops = !!readLocalCache(HOME_CACHE_KEYS.shops, false);
+        const hasFreshNotices = !!readLocalCache(HOME_CACHE_KEYS.notices, false);
+        hydrateFromCache(false);
+        if (hasFreshShops && hasFreshNotices) {
+          return;
+        }
+      }
+
+      if (!navigator.onLine) {
+        hydrateFromCache(true);
+        if (shops.length === 0) {
+          shops = [{ id: '1', name: "രമേശൻ (ഇലക്ട്രീഷ്യൻ & പ്ലംബർ)", cat: "worker", catLabel: "തൊഴിലാളി", loc: "കവല ജംഗ്ഷൻ", desc: "🛠️ വയറിങ്, പ്ലംബിംഗ് പണികൾ.", phone: "9876543210", phone2: "", mapLink: "", imageUrl: "" }];
+        }
+        if (notices.length === 0) {
+          notices = [{ id: '1', title: "പ്രധാന അറിയിപ്പ്", desc: "കോളയാട് കണക്ടിലേക്ക് സ്വാഗതം!", date: "07/11/2026", imageUrl: "" }];
+        }
+        renderNoticesBox();
+        render();
+        return;
+      }
+
+      try {
+        if (!window.db) {
+          setTimeout(() => loadAppSettings(forceRefresh), 200);
+          return;
+        }
+
+        const refreshBtn = document.getElementById('refreshHomeBtn');
+        if (refreshBtn) refreshBtn.innerText = "⏳ ലോഡ്...";
 
         try {
           const logoDoc = await window.getDoc(window.doc(window.db, "settings", "app_logo"));
           if (logoDoc.exists() && logoDoc.data().url) {
             document.getElementById('profileAvatarImg').style.backgroundImage = `url('${logoDoc.data().url}')`;
+            try { sessionStorage.setItem(HOME_SESSION_KEYS.logo, logoDoc.data().url); } catch(e) {}
           }
         } catch(err) {}
 
@@ -981,93 +1216,26 @@
           const bannerDoc = await window.getDoc(window.doc(window.db, "settings", "hero_banner"));
           if (bannerDoc.exists() && bannerDoc.data().url) {
             document.getElementById('heroBannerBg').style.backgroundImage = `url('${bannerDoc.data().url}')`;
+            try { sessionStorage.setItem(HOME_SESSION_KEYS.banner, bannerDoc.data().url); } catch(e) {}
           }
         } catch(err) {}
 
         try {
           const catSnap = await window.getDocs(window.collection(window.db, "categories"));
-          const gridContainer = document.getElementById('categoryGridContainer');
-          if (!catSnap.empty && gridContainer) {
-            catSnap.forEach(docSnap => {
-              const cData = docSnap.data();
-              const catName = cData.name || docSnap.id;
-              if (catName) {
-                ensureEditCategoryOption(docSnap.id, catName);
-                const exists = Array.from(gridContainer.querySelectorAll('.cat-box-title')).some(el => el.innerText === catName);
-                if (!exists) {
-                  const newBox = document.createElement('div');
-                  newBox.className = 'cat-box';
-                  newBox.setAttribute('onclick', `setCat('${catName}', this)`);
-                  newBox.innerHTML = `
-                    <div class="cat-box-icon">${cData.emoji || '🏷️'}</div>
-                    <div class="cat-box-title">${catName}</div>
-                  `;
-                  gridContainer.appendChild(newBox);
-                }
-              }
-            });
+          if (!catSnap.empty) {
+            const catList = catSnap.docs.map(docSnap => ({ id: docSnap.id, ...docSnap.data() }));
+            applyCategoriesToUI(catList);
+            writeLocalCache(HOME_CACHE_KEYS.categories, catList);
           }
         } catch(err) {}
-        
-function setMarketUpdateDate(updatedDateValue) {
-  const dateEl = document.getElementById("marketUpdatedDate");
-  if (!dateEl) return;
-
-  let formatted = "";
-  if (updatedDateValue) {
-    // Firestore Timestamp ആണെങ്കിൽ toDate() ഉപയോഗിക്കാം, അല്ലെങ്കിൽ Date / String പരിശോധിക്കാം
-    const rawDate = typeof updatedDateValue.toDate === "function"
-      ? updatedDateValue.toDate()
-      : new Date(updatedDateValue);
-
-    if (!isNaN(rawDate.getTime())) {
-      formatted = rawDate.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric"
-      });
-    } else {
-      formatted = String(updatedDateValue);
-    }
-  } else {
-    formatted = new Date().toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric"
-    });
-  }
-
-  dateEl.textContent = `🕒 ${formatted}`;
-}
 
         try {
           const rateDoc = await window.getDoc(window.doc(window.db, "settings", "market_rates"));
           if (rateDoc.exists()) {
-            let data = rateDoc.data();
-            let gold = data.gold || '58,000';
-            let silver = data.silver || '85';
-            let rubber = data.rubber || '185';
-            let pepper = data.pepper || '650';
-            let arecanut = data.arecanut || '260';
-            let coconut = data.coconut || '40';
-
-            gold = String(gold).replace(/₹/g, '').trim();
-            silver = String(silver).replace(/₹/g, '').trim();
-            rubber = String(rubber).replace(/₹/g, '').trim();
-            pepper = String(pepper).replace(/₹/g, '').trim();
-            arecanut = String(arecanut).replace(/₹/g, '').trim();
-            coconut = String(coconut).replace(/₹/g, '').trim();
-
-            const tickerElement = document.getElementById('homeTickerText');
-            if(tickerElement) {
-              tickerElement.innerText = `സ്വർണ്ണം: ₹ ${gold}  •  വെള്ളി: ₹ ${silver}  •  റബർ: ₹ ${rubber}  •  കുരുമുളക്: ₹ ${pepper}  •  അടയ്ക്ക: ₹ ${arecanut}  •  തേങ്ങ: ₹ ${coconut}`;
-            setMarketUpdateDate(data.updatedDate || data.date || data.updatedAt);
-
-            }
-
-        
-        }
-          
+            const data = rateDoc.data();
+            applyMarketRatesToUI(data);
+            writeLocalCache(HOME_CACHE_KEYS.rates, data);
+          }
         } catch(err) {
           console.log("Error loading market rates: ", err);
         }
@@ -1075,6 +1243,7 @@ function setMarketUpdateDate(updatedDateValue) {
         const shopSnap = await window.getDocs(window.collection(window.db, "shops"));
         if (!shopSnap.empty) {
           shops = shopSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          writeLocalCache(HOME_CACHE_KEYS.shops, shops);
         } else {
           shops = [
             { id: '1', name: "രമേശൻ (ഇലക്ട്രീഷ്യൻ & പ്ലംബർ)", cat: "worker", catLabel: "തൊഴിലാളി", loc: "കവല ജംഗ്ഷൻ", desc: "🛠️ വയറിങ്, പ്ലംബിംഗ്, മോട്ടോർ റിപ്പയറിംഗ് പണികൾ.", phone: "9876543210", phone2: "", mapLink: "", imageUrl: "" },
@@ -1085,6 +1254,7 @@ function setMarketUpdateDate(updatedDateValue) {
         const noticeSnap = await window.getDocs(window.collection(window.db, "notices"));
         if (!noticeSnap.empty) {
           notices = noticeSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          writeLocalCache(HOME_CACHE_KEYS.notices, notices);
         } else {
           notices = [
             { id: '1', title: "വമ്പിച്ച വിലക്കുറവ്", desc: "ദീപാവലി പ്രമാണിച്ച് 1000 രൂപയുടെ പർച്ചേസിന് മുകളിൽ നടത്തുമ്പോൾ 30 ശതമാനം ഡിസ്കൗണ്ട്", date: "07/11/2026", imageUrl: "" }
@@ -1093,17 +1263,23 @@ function setMarketUpdateDate(updatedDateValue) {
 
         renderNoticesBox();
         render();
+        if (refreshBtn) refreshBtn.innerText = "🔄 പുതുക്കുക";
       } catch (e) {
         console.error("Firebase load error: ", e);
-        shops = [{ id: '1', name: "രമേശൻ (ഇലക്ട്രീഷ്യൻ & പ്ലംബർ)", cat: "worker", catLabel: "തൊഴിലാളി", loc: "കവല ജംഗ്ഷൻ", desc: "🛠️ വയറിങ്, പ്ലംബിംഗ് പണികൾ.", phone: "9876543210", phone2: "", mapLink: "", imageUrl: "" }];
-        notices = [{ id: '1', title: "പ്രധാന അറിയിപ്പ്", desc: "കോളയാട് കണക്ടിലേക്ക് സ്വാഗതം!", date: "07/11/2026", imageUrl: "" }];
-        renderNoticesBox();
-        render();
+        const refreshBtn = document.getElementById('refreshHomeBtn');
+        if (refreshBtn) refreshBtn.innerText = "🔄 പുതുക്കുക";
+        if (!hydrateFromCache(true)) {
+          shops = [{ id: '1', name: "രമേശൻ (ഇലക്ട്രീഷ്യൻ & പ്ലംബർ)", cat: "worker", catLabel: "തൊഴിലാളി", loc: "കവല ജംഗ്ഷൻ", desc: "🛠️ വയറിങ്, പ്ലംബിംഗ് പണികൾ.", phone: "9876543210", phone2: "", mapLink: "", imageUrl: "" }];
+          notices = [{ id: '1', title: "പ്രധാന അറിയിപ്പ്", desc: "കോളയാട് കണക്ടിലേക്ക് സ്വാഗതം!", date: "07/11/2026", imageUrl: "" }];
+          renderNoticesBox();
+          render();
+        }
       }
     }
 
     function initApp() {
-      loadAppSettings();
+      updateOfflineBanner();
+      loadAppSettings(false);
       startDynamicPlaceholder();
     }
 
@@ -1387,6 +1563,10 @@ function setMarketUpdateDate(updatedDateValue) {
 
     async function updateShopData(e) {
       e.preventDefault();
+      if (!navigator.onLine) {
+        alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+        return;
+      }
       const id = document.getElementById('editShopId').value;
       const name = document.getElementById('editShopName').value;
       const loc = document.getElementById('editShopLoc').value;
@@ -1416,7 +1596,7 @@ function setMarketUpdateDate(updatedDateValue) {
         await window.updateDoc(window.doc(window.db, "shops", id), updateData);
         alert('സ്ഥാപനത്തിന്റെ വിവരങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
         toggleModal('editShopModal');
-        loadAppSettings();
+        loadAppSettings(true);
       } catch(err) {
         console.error(err);
         alert('അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.');
@@ -1424,11 +1604,15 @@ function setMarketUpdateDate(updatedDateValue) {
     }
 
     async function deleteShop(id) {
+      if (!navigator.onLine) {
+        alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+        return;
+      }
       if(confirm('ഈ സ്ഥാപനം ഡിലീറ്റ് ചെയ്യണമെന്ന് ഉറപ്പാണോ?')) {
         try {
           await window.deleteDoc(window.doc(window.db, "shops", id));
           alert('സ്ഥാപനം വിജയകരമായി നീക്കം ചെയ്തു!');
-          loadAppSettings();
+          loadAppSettings(true);
         } catch(e) {
           console.error(e);
           alert('ഡിലീറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.');
@@ -1499,6 +1683,10 @@ function setMarketUpdateDate(updatedDateValue) {
 
     async function submitFeedback(e) {
       e.preventDefault();
+      if (!navigator.onLine) {
+        alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫീഡ്‌ബാക്ക് അയക്കാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+        return;
+      }
       const name = document.getElementById('fbName').value.trim() || 'അജ്ഞാതൻ';
       const rating = document.getElementById('fbRating').value;
       const comment = document.getElementById('fbComment').value.trim();
@@ -1518,6 +1706,16 @@ function setMarketUpdateDate(updatedDateValue) {
         console.error("Error saving feedback: ", err);
       }
     }
+
+    window.addEventListener('online', () => {
+      updateOfflineBanner();
+      loadAppSettings(false);
+    });
+
+    window.addEventListener('offline', () => {
+      updateOfflineBanner();
+      hydrateFromCache(true);
+    });
   
     window.onload = function() {
       initApp();
