@@ -410,6 +410,7 @@
     const CACHE_KEY = "kolayad_needs_cache_v1";
     const CACHE_TTL = 2 * 60 * 1000;
     const MAX_READS = 30;
+    const MY_POSTS_KEY = "kolayad_my_need_ids_v1";
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -434,6 +435,24 @@
       return (str || "").replace(/[&<>"']/g, (m) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       }[m]));
+    }
+
+    function getMyPostIds() {
+      try {
+        return JSON.parse(localStorage.getItem(MY_POSTS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMyPostId(id) {
+      try {
+        const ids = getMyPostIds();
+        if (!ids.includes(id)) {
+          ids.push(id);
+          localStorage.setItem(MY_POSTS_KEY, JSON.stringify(ids));
+        }
+      } catch (_) {}
     }
 
     function saveCache(items) {
@@ -487,7 +506,7 @@
             <div class="actions">
               ${callLink ? `<a href="${callLink}" class="btn btn-call">📞 കോൾ</a>` : ""}
               ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn btn-wa">💬 വാട്സാപ്പ്</a>` : ""}
-              <button type="button" class="btn btn-del" onclick="deleteNeed('${escapeHtml(id)}', '${escapeHtml(d.pin || "")}')">🗑️ ഡിലീറ്റ്</button>
+              <button type="button" class="btn btn-del" onclick="deleteNeed('${escapeHtml(id)}')">🗑️ ഡിലീറ്റ്</button>
             </div>
           </div>
         `;
@@ -532,23 +551,42 @@
       }
     }
 
-    window.deleteNeed = async function (id, savedPin) {
-      const enteredPin = prompt("ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യാൻ പോസ്റ്റിന്റെ 4 അക്ക പിൻ അല്ലെങ്കിൽ അഡ്മിൻ പിൻ നൽകുക:");
-      if (enteredPin === null) return;
-
-      const cleanInput = enteredPin.trim();
-      const isOwner = savedPin && cleanInput === String(savedPin).trim();
-      const isAdmin = cleanInput === ADMIN_PIN;
-
-      if (!isOwner && !isAdmin) {
-        alert("തെറ്റായ പിൻ നമ്പർ! ശരിയായ പിൻ നൽകുക.");
+    window.deleteNeed = async function (id) {
+      const item = currentNeeds.find((d) => d.id === id);
+      if (!item) {
+        alert("പോസ്റ്റ് കണ്ടെത്താൻ കഴിഞ്ഞില്ല.");
         return;
       }
+
+      const myPostIds = getMyPostIds();
+      const isMyDevicePost = myPostIds.includes(id);
+
+      let allowed = false;
+
+      if (isMyDevicePost) {
+        allowed = confirm("നിങ്ങൾ ചേർത്ത ഈ ആവശ്യം നീക്കം ചെയ്യണോ?");
+      } else {
+        const enteredPin = prompt("ഈ പോസ്റ്റ് ഡിലീറ്റ് ചെയ്യാൻ പോസ്റ്റിന്റെ 4 അക്ക പിൻ അല്ലെങ്കിൽ അഡ്മിൻ പിൻ നൽകുക:");
+        if (enteredPin === null) return;
+
+        const cleanInput = enteredPin.trim();
+        const savedPin = item.pin ? String(item.pin).trim() : "";
+        const isOwnerPin = savedPin && cleanInput === savedPin;
+        const isAdminPin = cleanInput === ADMIN_PIN;
+
+        allowed = Boolean(isOwnerPin || isAdminPin);
+        if (!allowed) {
+          alert("തെറ്റായ പിൻ നമ്പർ! ശരിയായ 4 അക്ക പിൻ അല്ലെങ്കിൽ അഡ്മിൻ പിൻ നൽകുക.");
+          return;
+        }
+      }
+
+      if (!allowed) return;
 
       try {
         await deleteDoc(doc(db, "needs", id));
 
-        const updated = currentNeeds.filter((item) => item.id !== id);
+        const updated = currentNeeds.filter((d) => d.id !== id);
         saveCache(updated);
         renderNeeds(updated);
 
@@ -596,6 +634,7 @@
 
       try {
         const docRef = await addDoc(needsRef, newItem);
+        saveMyPostId(docRef.id);
 
         const updated = [{ id: docRef.id, ...newItem }, ...currentNeeds].slice(0, MAX_READS);
         saveCache(updated);
