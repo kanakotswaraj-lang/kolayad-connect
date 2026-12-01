@@ -578,6 +578,27 @@
       font-weight: 600 !important;
       background-color: #e2e8f0 !important;
     }
+    .index-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  margin-left: 6px;
+}
+.index-status-open {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.45);
+}
+.index-status-closed {
+  background: rgba(239, 68, 68, 0.18);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
   </style>
 </head>
 <body>
@@ -1508,6 +1529,53 @@
         `;
       }).join('');
     }
+          }).join('');
+    }
+
+    function getIndexShopStatusBadge(shop) {
+      if (!shop) return '';
+      let isOpen = null;
+
+      if (shop.statusOverride === 'open') {
+        isOpen = true;
+      } else if (shop.statusOverride === 'closed') {
+        isOpen = false;
+      } else {
+        const hoursText = String(shop.businessHours || '').trim();
+        const timeMatch = hoursText.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|to|മുതൽ)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+        if (timeMatch) {
+          const now = new Date();
+          const nowMin = now.getHours() * 60 + now.getMinutes();
+
+          const parseToMin = (hStr, mStr, merStr, isEnd) => {
+            let h = parseInt(hStr, 10);
+            const m = mStr ? parseInt(mStr, 10) : 0;
+            if (merStr) {
+              const mer = merStr.toUpperCase();
+              if (mer === 'PM' && h < 12) h += 12;
+              if (mer === 'AM' && h === 12) h = 0;
+            } else if (isEnd && h > 0 && h <= 11) {
+              h += 12;
+            }
+            return h * 60 + m;
+          };
+
+          const startMin = parseToMin(timeMatch[1], timeMatch[2], timeMatch[3], false);
+          const endMin = parseToMin(timeMatch[4], timeMatch[5], timeMatch[6], true);
+          isOpen = endMin >= startMin
+            ? (nowMin >= startMin && nowMin <= endMin)
+            : (nowMin >= startMin || nowMin <= endMin);
+        }
+      }
+
+      if (isOpen === null) return '';
+      return isOpen
+        ? `<span class="index-status-badge index-status-open">🟢 തുറന്നിരിക്കുന്നു</span>`
+        : `<span class="index-status-badge index-status-closed">🔴 അടച്ചിരിക്കുന്നു</span>`;
+    }
+
+    function openEditShop(id) {
+
 
     function openEditShop(id) {
       const s = shops.find(x => x.id === id);
