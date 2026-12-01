@@ -97,6 +97,33 @@
       .info-title { font-weight: bold; color: #1e3a8a; margin-bottom: 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
       .admin-edit-section { background: #fffbeb; border: 1.5px solid #f59e0b; padding: 15px; border-radius: 12px; margin-top: 20px; display: none; }
       .admin-input { width: 100%; padding: 8px 10px; margin-top: 5px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #fff; }
+
+      .kolayad-toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(20px);
+        background: #0f172a;
+        color: #ffffff;
+        border: 1.5px solid #38bdf8;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+        z-index: 99999;
+        max-width: 90%;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      }
+      .kolayad-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+      .kolayad-toast.success { border-color: #22c55e; }
+      .kolayad-toast.error { border-color: #ef4444; }
     </style>
 </head>
 <body>
@@ -183,6 +210,8 @@
       </div>
     </div>
 
+    <div id="kolayadToastBox" class="kolayad-toast"></div>
+
     <!-- Firebase SDKs -->
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -208,6 +237,23 @@
         const shopDetailsDiv = document.getElementById('shop-details');
         let currentShopData = null;
         const isAdmin = localStorage.getItem('kolayad_admin') === 'true';
+
+        function showToast(message, type = 'info') {
+            let box = document.getElementById('kolayadToastBox');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'kolayadToastBox';
+                box.className = 'kolayad-toast';
+                document.body.appendChild(box);
+            }
+            box.className = `kolayad-toast ${type}`;
+            box.textContent = message;
+            requestAnimationFrame(() => box.classList.add('show'));
+            clearTimeout(window._kolayadToastTimer);
+            window._kolayadToastTimer = setTimeout(() => {
+                box.classList.remove('show');
+            }, 2600);
+        }
 
         const SHOP_CACHE_TTL_MS = 5 * 60 * 1000;
         function getShopCacheKey(id) {
@@ -261,7 +307,6 @@
             const now = new Date();
             const nowMin = now.getHours() * 60 + now.getMinutes();
 
-            // 1) "08:00 AM - 09:00 PM" അല്ലെങ്കിൽ "08:00 - 21:00" ഫോർമാറ്റ്
             const timeMatch = hoursText.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|to|മുതൽ)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
             if (timeMatch) {
                 const parseToMin = (hStr, mStr, merStr, isEnd) => {
@@ -272,7 +317,6 @@
                         if (mer === 'PM' && h < 12) h += 12;
                         if (mer === 'AM' && h === 12) h = 0;
                     } else if (isEnd && h > 0 && h <= 11) {
-                        // ഉദാ: "8 മുതൽ 9 വരെ" എന്നത് രാത്രി 9 (21:00) ആകാൻ സാധ്യത കൂടുതൽ
                         h += 12;
                     }
                     return h * 60 + m;
@@ -517,7 +561,7 @@
 
         function saveShopExtraInfo() {
             if (!navigator.onLine) {
-                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ വിവരങ്ങൾ സേവ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                showToast('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ വിവരങ്ങൾ സേവ് ചെയ്യാൻ കഴിയില്ല.', 'error');
                 return;
             }
             const statusOverride = document.getElementById('editStatusOverride').value;
@@ -536,17 +580,17 @@
                 specialOffer: specialOffer
             }).then(() => {
                 clearShopCache(shopId);
-                alert('വിവരങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
-                location.reload();
+                showToast('വിവരങ്ങൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!', 'success');
+                setTimeout(() => location.reload(), 900);
             }).catch((error) => {
                 console.error("Error updating extra info: ", error);
-                alert('അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.');
+                showToast('അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.', 'error');
             });
         }
 
         function deletePhoto(index) {
             if (!navigator.onLine) {
-                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                showToast('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ ഡിലീറ്റ് ചെയ്യാൻ കഴിയില്ല.', 'error');
                 return;
             }
             if (!confirm('ഈ ഫോട്ടോ ഡിലീറ്റ് ചെയ്യണമെന്നുറപ്പാണോ?')) return;
@@ -564,23 +608,23 @@
                 shopImages: existingImages
             }).then(() => {
                 clearShopCache(shopId);
-                alert('ഫോട്ടോ വിജയകരമായി ഡിലീറ്റ് ചെയ്തു!');
-                location.reload();
+                showToast('ഫോട്ടോ വിജയകരമായി ഡിലീറ്റ് ചെയ്തു!', 'success');
+                setTimeout(() => location.reload(), 900);
             }).catch((error) => {
                 console.error("Error deleting photo: ", error);
-                alert('ഫോട്ടോ ഡിലീറ്റ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.');
+                showToast('ഫോട്ടോ ഡിലീറ്റ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.', 'error');
             });
         }
 
         function uploadNewPhoto() {
             if (!navigator.onLine) {
-                alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
+                showToast('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാൻ കഴിയില്ല.', 'error');
                 return;
             }
             const fileInput = document.getElementById('newShopPhoto');
             const statusText = document.getElementById('uploadStatus');
             if (fileInput.files.length === 0) {
-                alert('ദയവായി ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.');
+                showToast('ദയവായി ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.', 'error');
                 return;
             }
 
@@ -612,7 +656,7 @@
                     }
 
                     if (existingImages.length >= 8) {
-                        alert('പരമാവധി 8 ഫോട്ടോകൾ മാത്രമേ ചേർക്കാൻ കഴിയൂ! ദയവായി പഴയ ഫോട്ടോകൾ ഡിലീറ്റ് ചെയ്യുക.');
+                        showToast('പരമാവധി 8 ഫോട്ടോകൾ മാത്രമേ ചേർക്കാൻ കഴിയൂ!', 'error');
                         statusText.innerText = '';
                         return;
                     }
@@ -624,10 +668,12 @@
                     }).then(() => {
                         clearShopCache(shopId);
                         statusText.innerText = 'ഫോട്ടോ വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!';
-                        setTimeout(() => { location.reload(); }, 1500);
+                        showToast('ഫോട്ടോ വിജയകരമായി അപ്‌ലോഡ് ചെയ്തു!', 'success');
+                        setTimeout(() => { location.reload(); }, 1200);
                     }).catch((error) => {
                         console.error("Error updating document: ", error);
                         statusText.innerText = 'അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.';
+                        showToast('അപ്‌ലോഡ് ചെയ്യുന്നതിൽ പരാജയപ്പെട്ടു.', 'error');
                     });
                 }
             };
