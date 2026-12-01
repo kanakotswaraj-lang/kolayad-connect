@@ -49,6 +49,35 @@
       }
       .refresh-btn:hover { background: #dbeafe; }
 
+      .shop-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 5px;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .status-open {
+        background: #dcfce7;
+        color: #15803d;
+        border: 1px solid #86efac;
+      }
+      .status-closed {
+        background: #fee2e2;
+        color: #b91c1c;
+        border: 1px solid #fca5a5;
+      }
+
       .shop-images-slider { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 0; margin-bottom: 8px; scrollbar-width: none; border-radius: 14px; }
       .shop-thumb-container { min-width: 100%; scroll-snap-align: center; text-align: center; }
       .shop-thumb-img { width: 100%; height: 300px; border-radius: 14px; object-fit: cover; border: 1px solid #ddd; cursor: zoom-in; }
@@ -67,7 +96,7 @@
       .info-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
       .info-title { font-weight: bold; color: #1e3a8a; margin-bottom: 4px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
       .admin-edit-section { background: #fffbeb; border: 1.5px solid #f59e0b; padding: 15px; border-radius: 12px; margin-top: 20px; display: none; }
-      .admin-input { width: 100%; padding: 8px 10px; margin-top: 5px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; }
+      .admin-input { width: 100%; padding: 8px 10px; margin-top: 5px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #fff; }
     </style>
 </head>
 <body>
@@ -93,9 +122,16 @@
         <!-- അഡ്മിൻ എഡിറ്റിംഗ് & ഫോട്ടോ അപ്‌ലോഡ് സെക്ഷൻ -->
         <div id="adminEditSection" class="admin-edit-section">
             <h4 style="margin: 0 0 12px 0; color: #d97706; font-size: 16px; text-align: center;">⚙️ അഡ്മിൻ മാനേജ്‌മെന്റ് പാനൽ</h4>
+
+            <label style="font-size: 13px; font-weight: bold; color: #333;">സ്റ്റാറ്റസ് മോഡ് (Open / Closed):</label>
+            <select id="editStatusOverride" class="admin-input">
+                <option value="auto">⏱️ ഓട്ടോമാറ്റിക് (പ്രവർത്തന സമയം അനുസരിച്ച്)</option>
+                <option value="open">🟢 തുറന്നിരിക്കുന്നു (Force Open)</option>
+                <option value="closed">🔴 അടച്ചിരിക്കുന്നു (Force Closed)</option>
+            </select>
             
             <label style="font-size: 13px; font-weight: bold; color: #333;">പ്രവർത്തന സമയങ്ങൾ (Business Hours):</label>
-            <input type="text" id="editHours" class="admin-input" placeholder="ഉദാ: രാവിലെ 8 മണി മുതൽ രാത്രി 9 മണി വരെ">
+            <input type="text" id="editHours" class="admin-input" placeholder="ഉദാ: 08:00 AM - 09:00 PM അല്ലെങ്കിൽ രാവിലെ 8 മുതൽ രാത്രി 9 വരെ">
 
             <label style="font-size: 13px; font-weight: bold; color: #333;">വാട്സാപ്പ് കാറ്റലോഗ് ലിങ്ക്:</label>
             <input type="url" id="editCatalog" class="admin-input" placeholder="https://wa.me/c/...">
@@ -103,7 +139,6 @@
             <label style="font-size: 13px; font-weight: bold; color: #333;">ഫേസ്ബുക്ക് പേജ് ലിങ്ക്:</label>
             <input type="url" id="editSocial" class="admin-input" placeholder="https://facebook.com/...">
 
-            <!-- 👇 പുതിയതായി ചേർഡ ഇൻസ്റ്റാഗ്രാം ലിങ്ക് ബോക്സ് -->
             <label style="font-size: 13px; font-weight: bold; color: #333;">ഇൻസ്റ്റാഗ്രാം പേജ് ലിങ്ക്:</label>
             <input type="url" id="editInstagram" class="admin-input" placeholder="https://instagram.com/...">
 
@@ -215,6 +250,56 @@
             } catch (e) {}
         }
 
+        function computeShopOpenStatus(shop) {
+            if (!shop) return null;
+            if (shop.statusOverride === 'open') return true;
+            if (shop.statusOverride === 'closed') return false;
+
+            const hoursText = String(shop.businessHours || '').trim();
+            if (!hoursText) return null;
+
+            const now = new Date();
+            const nowMin = now.getHours() * 60 + now.getMinutes();
+
+            // 1) "08:00 AM - 09:00 PM" അല്ലെങ്കിൽ "08:00 - 21:00" ഫോർമാറ്റ്
+            const timeMatch = hoursText.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?\s*(?:-|–|to|മുതൽ)\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)?/i);
+            if (timeMatch) {
+                const parseToMin = (hStr, mStr, merStr, isEnd) => {
+                    let h = parseInt(hStr, 10);
+                    const m = mStr ? parseInt(mStr, 10) : 0;
+                    if (merStr) {
+                        const mer = merStr.toUpperCase();
+                        if (mer === 'PM' && h < 12) h += 12;
+                        if (mer === 'AM' && h === 12) h = 0;
+                    } else if (isEnd && h > 0 && h <= 11) {
+                        // ഉദാ: "8 മുതൽ 9 വരെ" എന്നത് രാത്രി 9 (21:00) ആകാൻ സാധ്യത കൂടുതൽ
+                        h += 12;
+                    }
+                    return h * 60 + m;
+                };
+
+                const startMin = parseToMin(timeMatch[1], timeMatch[2], timeMatch[3], false);
+                const endMin = parseToMin(timeMatch[4], timeMatch[5], timeMatch[6], true);
+
+                if (endMin >= startMin) {
+                    return nowMin >= startMin && nowMin <= endMin;
+                } else {
+                    return nowMin >= startMin || nowMin <= endMin;
+                }
+            }
+
+            return null;
+        }
+
+        function getStatusBadgeHtml(shop) {
+            const isOpen = computeShopOpenStatus(shop);
+            if (isOpen === null) return '';
+            if (isOpen) {
+                return `<span class="status-badge status-open">🟢 തുറന്നിരിക്കുന്നു</span>`;
+            }
+            return `<span class="status-badge status-closed">🔴 അടച്ചിരിക്കുന്നു</span>`;
+        }
+
         function showKolayadWelcomePopup(shopOrMerchantName) {
             const name = (shopOrMerchantName && shopOrMerchantName.trim())
                 ? shopOrMerchantName.trim()
@@ -239,16 +324,6 @@
             setTimeout(() => {
                 overlay.style.display = 'none';
             }, 220);
-        }
-
-        async function registerNewMerchantShop(shopPayload) {
-            const docRef = await db.collection("shops").add({
-                ...shopPayload,
-                welcomeSent: false,
-                createdAt: new Date().toISOString()
-            });
-            showKolayadWelcomePopup(shopPayload.name);
-            return docRef.id;
         }
 
         function openZoomModal(imgSrc) {
@@ -276,6 +351,7 @@
 
             if (isAdmin) {
                 document.getElementById('adminEditSection').style.display = 'block';
+                document.getElementById('editStatusOverride').value = currentShopData.statusOverride || 'auto';
                 document.getElementById('editHours').value = currentShopData.businessHours || '';
                 document.getElementById('editCatalog').value = currentShopData.catalogLink || '';
                 document.getElementById('editSocial').value = currentShopData.socialLink || '';
@@ -366,6 +442,8 @@
                 `;
             }
 
+            const statusBadgeHtml = getStatusBadgeHtml(shop);
+
             let offerHtml = shop.specialOffer ? `
                 <div style="background: #fef2f2; border: 1.5px solid #f87171; border-radius: 10px; padding: 12px; margin-bottom: 15px;">
                     <div style="font-weight: bold; color: #dc2626; margin-bottom: 4px; font-size: 14px;">🔥 പ്രത്യേക ഓഫറുകൾ & അറിയിപ്പുകൾ:</div>
@@ -402,7 +480,10 @@
                 ${photosHtml}
                 ${dotsHtml}
                 ${offerHtml}
-                <h1 style="color: #333; font-size: 24px; margin-bottom: 5px;">${shop.name || 'പേരില്ല'}</h1>
+                <div class="shop-header-row">
+                    <h1 style="color: #333; font-size: 24px; margin: 0;">${shop.name || 'പേരില്ല'}</h1>
+                    ${statusBadgeHtml}
+                </div>
                 <p style="color: #2563eb; font-weight: bold; margin-bottom: 15px;">📍 ${shop.loc || shop.location || 'ലൊക്കേഷൻ ലഭ്യമല്ല'}</p>
                 <p style="color: #444; line-height: 1.6; background: #f9f9f9; padding: 12px; border-radius: 8px; margin-bottom: 15px;">${shop.desc || shop.description || 'വിവരങ്ങൾ ഒന്നും ചേർത്തിട്ടില്ല.'}</p>
                 
@@ -439,6 +520,7 @@
                 alert('ഓഫ്‌ലൈൻ ആയിരിക്കുമ്പോൾ വിവരങ്ങൾ സേവ് ചെയ്യാൻ കഴിയില്ല. ഇന്റർനെറ്റ് ഓൺ ചെയ്യുക.');
                 return;
             }
+            const statusOverride = document.getElementById('editStatusOverride').value;
             const businessHours = document.getElementById('editHours').value;
             const catalogLink = document.getElementById('editCatalog').value;
             const socialLink = document.getElementById('editSocial').value;
@@ -446,6 +528,7 @@
             const specialOffer = document.getElementById('editOffer').value;
 
             db.collection("shops").doc(shopId).update({
+                statusOverride: statusOverride,
                 businessHours: businessHours,
                 catalogLink: catalogLink,
                 socialLink: socialLink,
