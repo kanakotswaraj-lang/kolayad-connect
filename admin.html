@@ -90,6 +90,34 @@
       display: none;
       border-top: 1px solid #334155;
     }
+
+    .kolayad-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1.5px solid #38bdf8;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 99999;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+    .kolayad-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .kolayad-toast.success { border-color: #22c55e; background: #052e16; color: #dcfce7; }
+    .kolayad-toast.error { border-color: #ef4444; background: #450a0a; color: #fee2e2; }
+    .kolayad-toast.info { border-color: #facc15; background: #1e1b4b; color: #fef9c3; }
   </style>
 </head>
 <body>
@@ -283,10 +311,29 @@
   </div>
 </div>
 
+<div id="kolayadToastBox" class="kolayad-toast"></div>
+
 <script>
   let allShopsData = [];
   let allNoticesCache = [];
   let allMembersCache = [];
+
+  function showToast(message, type = 'info') {
+    let box = document.getElementById('kolayadToastBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'kolayadToastBox';
+      box.className = 'kolayad-toast';
+      document.body.appendChild(box);
+    }
+    box.className = `kolayad-toast ${type}`;
+    box.textContent = message;
+    requestAnimationFrame(() => box.classList.add('show'));
+    clearTimeout(window._kolayadToastTimer);
+    window._kolayadToastTimer = setTimeout(() => {
+      box.classList.remove('show');
+    }, 2600);
+  }
 
   function formatIndianPhoneForWa(phone) {
     if (!phone) return '';
@@ -359,9 +406,10 @@
     const pass = passInput.value.trim();
     if (pass === "admin123") {
       localStorage.setItem('kolayad_admin', 'true');
+      showToast('അഡ്മിൻ പാനലിലേക്ക് സ്വാഗതം!', 'success');
       showPanel();
     } else {
-      alert('പാസ്‌വേഡ് തെറ്റാണ്!');
+      showToast('പാസ്‌വേഡ് തെറ്റാണ്!', 'error');
       passInput.value = '';
     }
   }
@@ -370,6 +418,7 @@
     localStorage.removeItem('kolayad_admin');
     document.getElementById('adminPanel').style.display = 'none';
     document.getElementById('loginBox').style.display = 'block';
+    showToast('ലോഗ് ഔട്ട് ചെയ്തു.', 'info');
   }
 
   function showPanel() {
@@ -393,7 +442,6 @@
     sec.style.display = (sec.style.display === 'block') ? 'none' : 'block';
   }
 
-  // 4 മുതൽ 8 വരെ ഫോട്ടോകൾ Firestore 1 MB പരിധിക്കുള്ളിൽ നിൽക്കാൻ കംപ്രസ്സ് ചെയ്യുന്നു
   async function compressImageToString(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -470,7 +518,6 @@
     }
   }
 
-  // 'കൂടുതൽ വിവരങ്ങൾ കാണുക' (shop.html) പേജിൽ സ്ലൈഡറിലും സൂമിലും കാണാൻ shopImages അറേയിലേക്ക് സേവ് ചെയ്യുന്നു
   async function saveAdminPhotos() {
     const id = document.getElementById('editDocId').value;
     const name = document.getElementById('admEditName').value;
@@ -482,7 +529,7 @@
     const remove4 = document.getElementById('removePhoto4').checked;
 
     try {
-      alert('ഫോട്ടോകൾ കംപ്രസ്സ് ചെയ്ത് അപ്ഡേറ്റ് ചെയ്യുന്നു, ദയവായി കാത്തിരിക്കൂ...');
+      showToast('ഫോട്ടോകൾ കംപ്രസ്സ് ചെയ്ത് അപ്ഡേറ്റ് ചെയ്യുന്നു...', 'info');
       const shop = allShopsData.find(x => x.id === id) || {};
       let updateData = { name };
 
@@ -515,37 +562,37 @@
       updateData.imageUrl4 = existingImages[3] || "";
 
       await window.updateDoc(window.doc(window.db, "shops", id), updateData);
-      alert('സ്ഥാപനത്തിന്റെ ഫോട്ടോകൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു! "കൂടുതൽ വിവരങ്ങൾ കാണുക" പേജിൽ സ്ലൈഡറിലും സൂമിലും കാണാം.');
+      showToast('സ്ഥാപനത്തിന്റെ ഫോട്ടോകൾ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!', 'success');
       allShopsData = [];
       allMembersCache = [];
       loadShopDropdown();
       document.getElementById('adminEditFormArea').style.display = 'none';
     } catch(e) {
       console.error(e);
-      alert('അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു (ഫോട്ടോകളുടെ വലിപ്പം കൂടുതലാണെങ്കിൽ എണ്ണം കുറച്ച് ശ്രമിക്കുക).');
+      showToast('അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു (ഫോട്ടോകളുടെ എണ്ണം കുറച്ച് ശ്രമിക്കുക).', 'error');
     }
   }
 
   async function uploadAndSaveLogo() {
     const file = document.getElementById('logoFileInput').files[0];
-    if (!file) { alert('ഫോട്ടോ തിരഞ്ഞെടുക്കുക!'); return; }
+    if (!file) { showToast('ഫോട്ടോ തിരഞ്ഞെടുക്കുക!', 'error'); return; }
     try {
-      alert('ഫോട്ടോ കംപ്രസ്സ് ചെയ്തു സേവ് ചെയ്യുന്നു...');
+      showToast('ലോഗോ കംപ്രസ്സ് ചെയ്ത് സേവ് ചെയ്യുന്നു...', 'info');
       const compressed = await compressImageToString(file);
       await window.setDoc(window.doc(window.db, "settings", "app_logo"), { url: compressed });
-      alert('ലോഗോ അപ്ഡേറ്റ് ചെയ്തു!');
-    } catch(e) { alert('പിഴവ് സംഭവിച്ചു.'); }
+      showToast('ലോഗോ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!', 'success');
+    } catch(e) { showToast('ലോഗോ അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error'); }
   }
 
   async function uploadAndSaveBanner() {
     const file = document.getElementById('bannerFileInput').files[0];
-    if (!file) { alert('ഫോട്ടോ തിരഞ്ഞെടുക്കുക!'); return; }
+    if (!file) { showToast('ഫോട്ടോ തിരഞ്ഞെടുക്കുക!', 'error'); return; }
     try {
-      alert('ഫോട്ടോ കംപ്രസ്സ് ചെയ്തു സേവ് ചെയ്യുന്നു...');
+      showToast('ബാനർ കംപ്രസ്സ് ചെയ്ത് സേവ് ചെയ്യുന്നു...', 'info');
       const compressed = await compressImageToString(file);
       await window.setDoc(window.doc(window.db, "settings", "hero_banner"), { url: compressed });
-      alert('ബാനർ അപ്ഡേറ്റ് ചെയ്തു!');
-    } catch(e) { alert('പിഴവ് സംഭവിച്ചു.'); }
+      showToast('ബാനർ വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!', 'success');
+    } catch(e) { showToast('ബാനർ അപ്ഡേറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error'); }
   }
 
   async function postNotice() {
@@ -557,12 +604,12 @@
     const file = fileInput ? fileInput.files[0] : null;
 
     if(!title || !desc) { 
-      alert('തലക്കെട്ടും വിശദാംശങ്ങളും നൽകുക!'); 
+      showToast('തലക്കെട്ടും വിശദാംശങ്ങളും നൽകുക!', 'error'); 
       return; 
     }
 
     try {
-      alert('പ്രോസസ്സ് ചെയ്യുന്നു...');
+      showToast('അറിയിപ്പ് സേവ് ചെയ്യുന്നു...', 'info');
       let imageUrl = "";
       
       if (file) {
@@ -570,7 +617,7 @@
           imageUrl = await compressImageToString(file);
         } catch (imgErr) {
           console.error("Image compression error:", imgErr);
-          alert('ഫോട്ടോ കംപ്രസ്സ് ചെയ്യുന്നതിൽ പിഴവ്. ഫോട്ടോ ഇല്ലാതെ ശ്രമിക്കുകയോ മറ്റൊന്ന് തിരഞ്ഞെടുക്കുകയോ ചെയ്യുക.');
+          showToast('ഫോട്ടോ കംപ്രസ്സ് ചെയ്യുന്നതിൽ പിഴവ്.', 'error');
           return;
         }
       }
@@ -581,7 +628,7 @@
           updateData.imageUrl = imageUrl;
         }
         await window.updateDoc(window.doc(window.db, "notices", editId), updateData);
-        alert('അറിയിപ്പ് വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!');
+        showToast('അറിയിപ്പ് വിജയകരമായി അപ്ഡേറ്റ് ചെയ്തു!', 'success');
         cancelNoticeEdit();
       } else {
         await window.addDoc(window.collection(window.db, "notices"), { 
@@ -591,7 +638,7 @@
           imageUrl, 
           date: new Date().toLocaleDateString('en-GB') 
         });
-        alert('അറിയിപ്പ് വിജയകരമായി പോസ്റ്റ് ചെയ്തു!');
+        showToast('അറിയിപ്പ് വിജയകരമായി പോസ്റ്റ് ചെയ്തു!', 'success');
         document.getElementById('noticeTitleInput').value = '';
         document.getElementById('noticeDescInput').value = '';
         if(fileInput) fileInput.value = '';
@@ -599,7 +646,7 @@
       loadAdminNotices();
     } catch(e) {
       console.error("Notice post error details:", e);
-      alert('നടപടിക്രമത്തിൽ പിഴവ് സംഭവിച്ചു: ' + (e.message || e));
+      showToast('നടപടിക്രമത്തിൽ പിഴവ് സംഭവിച്ചു.', 'error');
     }
   }
 
@@ -640,6 +687,7 @@
       
       document.getElementById('sec2').style.display = 'block';
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('അറിയിപ്പ് എഡിറ്റ് ചെയ്യാം.', 'info');
     }
   }
 
@@ -656,8 +704,13 @@
 
   async function deleteNotice(id) {
     if(confirm('ഈ അറിയിപ്പ് നീക്കം ചെയ്യണോ?')) {
-      await window.deleteDoc(window.doc(window.db, "notices", id));
-      loadAdminNotices();
+      try {
+        await window.deleteDoc(window.doc(window.db, "notices", id));
+        showToast('അറിയിപ്പ് നീക്കം ചെയ്തു.', 'success');
+        loadAdminNotices();
+      } catch(e) {
+        showToast('നീക്കം ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error');
+      }
     }
   }
 
@@ -718,11 +771,16 @@
 
   async function deleteMember(id) {
     if(confirm('ഈ സ്ഥാപനം നീക്കം ചെയ്യണോ?')) {
-      await window.deleteDoc(window.doc(window.db, "shops", id));
-      allMembersCache = [];
-      allShopsData = [];
-      loadMembers();
-      loadShopDropdown();
+      try {
+        await window.deleteDoc(window.doc(window.db, "shops", id));
+        showToast('സ്ഥാപനം നീക്കം ചെയ്തു.', 'success');
+        allMembersCache = [];
+        allShopsData = [];
+        loadMembers();
+        loadShopDropdown();
+      } catch(e) {
+        showToast('നീക്കം ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error');
+      }
     }
   }
 
@@ -735,7 +793,7 @@
     const catEmoji = catEmojiInput ? catEmojiInput.value.trim() : '🏷️';
     
     if (!catName) {
-      alert('ദയവായി കാറ്റഗറിയുടെ പേര് നൽകുക.');
+      showToast('ദയവായി കാറ്റഗറിയുടെ പേര് നൽകുക.', 'error');
       return;
     }
 
@@ -748,14 +806,14 @@
         createdAt: new Date().toISOString()
       });
       
-      alert('കാറ്റഗറി വിജയകരമായി ചേർത്തു!');
+      showToast('കാറ്റഗറി വിജയകരമായി ചേർത്തു!', 'success');
       catNameInput.value = '';
       if (catEmojiInput) catEmojiInput.value = '';
       
       loadAdminCategories();
     } catch(err) {
       console.error("Error adding category: ", err);
-      alert('കാറ്റഗറി ചേർക്കുന്നതിൽ പിഴവ് സംഭവിച്ചു.');
+      showToast('കാറ്റഗറി ചേർക്കുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error');
     }
   }
 
@@ -780,8 +838,13 @@
 
   async function deleteCategory(id) {
     if(confirm('ഈ കാറ്റഗറി നീക്കം ചെയ്യണോ?')) {
-      await window.deleteDoc(window.doc(window.db, "categories", id));
-      loadAdminCategories();
+      try {
+        await window.deleteDoc(window.doc(window.db, "categories", id));
+        showToast('കാറ്റഗറി നീക്കം ചെയ്തു.', 'success');
+        loadAdminCategories();
+      } catch(e) {
+        showToast('നീക്കം ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error');
+      }
     }
   }
 
@@ -827,11 +890,11 @@
     if (confirm('ഈ ഫീഡ്‌ബാക്ക് ഡിലീറ്റ് ചെയ്യണമെന്ന് ഉറപ്പാണോ?')) {
       try {
         await window.deleteDoc(window.doc(window.db, "feedbacks", id));
-        alert('ഫീഡ്‌ബാക്ക് വിജയകരമായി നീക്കം ചെയ്തു!');
+        showToast('ഫീഡ്‌ബാക്ക് വിജയകരമായി നീക്കം ചെയ്തു!', 'success');
         loadAdminFeedbacks();
       } catch (err) {
         console.error("Error deleting feedback:", err);
-        alert('ഡിലീറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.');
+        showToast('ഡിലീറ്റ് ചെയ്യുന്നതിൽ പിഴവ് സംഭവിച്ചു.', 'error');
       }
     }
   }
